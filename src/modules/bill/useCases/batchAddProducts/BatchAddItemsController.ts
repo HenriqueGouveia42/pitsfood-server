@@ -1,6 +1,5 @@
-import type { Request, Response } from "express";
 import { BatchAddItemsUseCase } from "./BatchAddItemsUseCase.js"
-import { AppError } from "../../../../shared/errors/AppError.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
 type product_gtin_quantity = {
     product_gtin: string,
@@ -12,11 +11,13 @@ type RequestDTO = {
     products_gtins_quantities: product_gtin_quantity[]
 }
 
-export class BatchAddItemsController  {
+export class BatchAddItemsController implements IController  {
     
-    constructor(private batchAddItemsUseCase: BatchAddItemsUseCase) {}
+    constructor(
+        private batchAddItemsUseCase: BatchAddItemsUseCase
+    ){}
 
-    public async handle (req: Request, res: Response): Promise<Response> {
+    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
 
         const user_id = req.user.id;
         const store_id = req.user.store_id;
@@ -30,7 +31,10 @@ export class BatchAddItemsController  {
           products_gtins_quantities
         })
 
-        return res.status(200).json({ message: "Itens adicionados com sucesso" })
+        return {
+            statusCode: 200,
+            body: {message: "Itens adicionados com sucesso"}
+        }
 
     }
 }
