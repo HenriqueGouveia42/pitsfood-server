@@ -1,8 +1,9 @@
-import type { IBillRepository } from "../../repositories/bill.repository.interface.js";
+import type { IBillRepository } from "../../repositories/interfaces/bill.repository.interface.js";
 import { PhysicalBill } from "../../entities/physicalBIllCard.js";
 import { AppError } from "../../../../shared/errors/AppError.js";
 import type { ICacheProvider } from "../../../../shared/providers/interfaces/cacheProvider/ICacheProvider.js";
 import { CacheKeys } from "../../../../shared/constants/cache-keys.js";
+import type { IPhysicalBillRepository } from "../../repositories/interfaces/physicalBill.repository.interface.js";
 
 type RequestDTO = {
     store_id: string
@@ -15,7 +16,7 @@ type ResponseDTO = {
 export class GetPhysicalBIllCodesUseCase{
 
     constructor(
-        private billRepository: IBillRepository,
+        private physicalBillRepository: IPhysicalBillRepository,
         private cacheProvider: ICacheProvider
     ){}
 
@@ -33,9 +34,9 @@ export class GetPhysicalBIllCodesUseCase{
             }
         }
 
-        const physical_bills: PhysicalBill[] | null = await this.billRepository.getPhysicalBills(store_id);
+        const physical_bills: PhysicalBill[] = await this.physicalBillRepository.findByStoreId(store_id)
 
-        if (!physical_bills) throw new AppError("Algo com errado com a loja, as comandas nao foram geradas");
+        if (physical_bills.length === 0) throw new AppError("Algo com errado com a loja, as comandas nao foram geradas");
 
         physical_bills_codes = physical_bills.map(phy => (
             phy.code

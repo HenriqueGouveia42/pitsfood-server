@@ -22,7 +22,7 @@ billRouteBuilder.build({
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
     // schema: physicalBillsCodesSchema, // missing zod schema
-    handler: (request, response) => getPhysicalBIllCodesController.handle(request, response)
+    handler: getPhysicalBIllCodesController
 });
 
 billRouteBuilder.build({
@@ -31,7 +31,7 @@ billRouteBuilder.build({
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.CAIXA, UserRole.VENDEDOR, UserRole.GESTOR],
     schema: batchAddItemsSchema,
-    handler: (request, response) => batchAddItemsController.handle(request, response)
+    handler: batchAddItemsController
 });
 
 billRouteBuilder.build({
