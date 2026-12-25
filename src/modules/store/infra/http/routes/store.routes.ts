@@ -27,7 +27,7 @@ const storeRouteBuilder = new SecureRouteBuilder();
 storeRouteBuilder.build({
     method: 'post',
     path: '/webhook/payment',
-    security: 'PUBLIC',
+    security: 'REQUIRE_WEBHOOK_SECRET',
     roles: 'PUBLIC',
     handler: (request, response) => handleAbacateWebhookController.handle(request, response)
 });
