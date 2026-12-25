@@ -128,7 +128,7 @@ userRouteBuilder.build({
     path: '/update-status/:target_user_id',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
-    handler: (request, response) => updateUserStatusController.handle(request, response)
+    handler: updateUserStatusController
 })
 
 userRouteBuilder.build({
@@ -137,7 +137,7 @@ userRouteBuilder.build({
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
     schema: registerEmployeeSchema,
-    handler: (request, response) => registerEmployeeController.handle(request, response)
+    handler: registerEmployeeController
 });
 
 userRouteBuilder.build({

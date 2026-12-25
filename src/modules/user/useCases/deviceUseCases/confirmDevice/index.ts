@@ -18,6 +18,7 @@ const userRepository: PrismaUserRepository = new PrismaUserRepository();
 const storeRepository: PrismaStoreRepository = new PrismaStoreRepository();
 
 
+
 const authorizeDeviceService: AuthorizeDeviceService = new AuthorizeDeviceService(
     userRepository,
     storeRepository,
@@ -30,7 +31,7 @@ const confirmDeviceUseCase: ConfirmDeviceUseCase = new ConfirmDeviceUseCase(
     authorizeDeviceService
 )
 
-const IConfirmDeviceController: IController= new ConfirmDeviceController(
+const IConfirmDeviceController: IController = new ConfirmDeviceController(
     confirmDeviceUseCase,
     isCrossDomain
 )
