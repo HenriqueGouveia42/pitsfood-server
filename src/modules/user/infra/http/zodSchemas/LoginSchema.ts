@@ -1,6 +1,14 @@
-import { email, z } from "zod";
+import { z } from "zod";
 
 export const loginSchema = z.object({
+    // Sem .strict(): toda requisição traz outros headers (host, user-agent, etc.)
+    headers: z.object({
+        "x-device-id": z
+            .string({ error: "A identificação do dispositivo (x-device-id) é obrigatória" })
+            .min(1, { error: "A identificação do dispositivo não pode estar vazia" })
+            .max(40, { error: "A identificação do dispositivo deve ter no máximo 40 caracteres" })
+    }),
+
     body: z.object({
         email: z
             .email({ error: "O email é obrigatório" })

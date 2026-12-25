@@ -1,8 +1,7 @@
-import { AppError } from "../../../../../shared/errors/AppError.js";
 import type { ConfirmDeviceUseCase } from "./ConfirmDeviceUseCase.js";
 import type { 
     IController, 
-    IHttpRequest, 
+    IPreAuthHttpRequest, 
     IHttpResponse, 
     ICookieOptions 
 } from "../../../../../shared/infra/http/protocols.js";
@@ -29,31 +28,21 @@ export class ConfirmDeviceController implements IController {
         };
     }
 
-    handle = async (req: IHttpRequest<ConfirmDeviceControllerInputDTO>): Promise<IHttpResponse> => {
+    handle = async (req: IPreAuthHttpRequest<ConfirmDeviceControllerInputDTO>): Promise<IHttpResponse> => {
         
-        const user_id = req.preAuthUserId;
-        const isMobileClient: boolean = (req.headers?.['x-client-type'] as string) === 'mobile';
-        
-        if (!user_id) {
-            throw new AppError("Acesso negado. Token de pré-autorização ausente.", 401, "PRE_AUTH_MISSING");
-        }
-
-        let { code, device_name } = req.body || {};
-        
+        const user_id: string = req.preAuthUserId;
+        const isMobileClient: boolean = req.headers?.['x-client-type'] === 'mobile';
         const device_id = req.headers?.['x-device-id'] as string;
-        
-        if (!device_id) {
-            throw new AppError("A identificação do dispositivo (x-device-id) é obrigatória.", 400, "MISSING_DEVICE_ID");
-        }
+        const { code, device_name: informed_device_name } = req.body!;
 
         // Aplica o fallback para o user-agent e limita a 40 caracteres
         const userAgent = (req.headers?.['user-agent'] as string) || "Dispositivo Desconhecido";
-        device_name = (device_name || userAgent).substring(0, 40);
+        const device_name: string = (informed_device_name || userAgent).substring(0, 40);
 
         const { token, user } = await this.confirmDeviceUseCase.execute({
             user_id,
             device_id,
-            authorize_device_code: code as string,
+            authorize_device_code: code,
             device_name
         });
 

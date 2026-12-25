@@ -32,8 +32,12 @@ export class UpdateUserNameUseCase {
         if (!store) throw new AppError("Loja não encontrada", 404, "STORE_NOT_FOUND");
         if (store.ownerId !== userTryingToUpdate.id) throw new AppError("Usuario precisa ser dessa mesma loja", 404, "USER_MISMATCH");
 
-        if (userTryingToUpdate.id !== store.ownerId && user_target.id === store.ownerId) {
-            throw new AppError("Voce nao pode alterar o nome do gestor dono", 403, "YOU_HAVE_NO_POWER");
+        const target_belongs_to_store: boolean =
+            user_target.id === store.ownerId ||
+            user_target.storeId === store.id;
+
+        if (!target_belongs_to_store) {
+            throw new AppError("Usuario alvo nao pertence a essa loja", 403, "STORE_MISMATCH");
         }
 
         const updatedUser = user_target.withUpdatedData(name, user_target.passwordHash, user_target.active);

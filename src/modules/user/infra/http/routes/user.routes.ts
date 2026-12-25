@@ -15,6 +15,16 @@ import { approveDeviceByManagerController } from "../../../useCases/deviceUseCas
 import { registerEmployeeSchema } from "../zodSchemas/RegisterEmployeeSchema.js";
 import { getUsersDataSchema } from "../zodSchemas/GetUsersDataSchema.js";
 import { loginSchema } from "../zodSchemas/LoginSchema.js";
+import { forgotPasswordSendEmailSchema } from "../zodSchemas/ForgotPasswordSendEmailSchema.js";
+import { forgotPasswordVerifyResetTokenSchema } from "../zodSchemas/ForgotPasswordVerifyResetTokenSchema.js";
+import { confirmDeviceSchema } from "../zodSchemas/ConfirmDeviceSchema.js";
+import { approveDeviceByManagerSchema } from "../zodSchemas/ApproveDeviceByManagerSchema.js";
+import { setPermanentPasswordSchema } from "../zodSchemas/SetPermanentPasswordSchema.js";
+import { updateUserNameSchema } from "../zodSchemas/UpdateUserNameSchema.js";
+import { updateUserPasswordSchema } from "../zodSchemas/UpdateUserPasswordSchema.js";
+import { updateUserStatusSchema } from "../zodSchemas/UpdateUserStatusSchema.js";
+import { unauthorizeDeviceSchema } from "../zodSchemas/UnauthorizeDeviceSchema.js";
+
 import { confirmDeviceController } from "../../../useCases/deviceUseCases/confirmDevice/index.js";
 import { updateUserNameController } from "../../../useCases/updateUserName/index.js";
 import { updateUserPasswordController } from "../../../useCases/updateUserPassword/index.js";
@@ -22,7 +32,6 @@ import { updateUserStatusController } from "../../../useCases/udateUserStatus/in
 import { unauthorizeDeviceController } from "../../../useCases/deviceUseCases/unauthorizeDevice/index.js";
 
 const userRouteBuilder = new SecureRouteBuilder();
-
 
 userRouteBuilder.build({
     method: 'post',
@@ -38,6 +47,7 @@ userRouteBuilder.build({
     path: '/forgot-password-send-email',
     security: 'PUBLIC',
     roles: 'PUBLIC',
+    schema: forgotPasswordSendEmailSchema,
     handler: forgotPasswordSendEmailController
 })
 
@@ -46,6 +56,7 @@ userRouteBuilder.build({
     path: '/forgot-password-verify-reset-token',
     security: 'PUBLIC',
     roles: 'PUBLIC',
+    schema: forgotPasswordVerifyResetTokenSchema,
     handler: forgotPasswordVerifyResetPasswordTokenController
 })
 
@@ -54,6 +65,7 @@ userRouteBuilder.build({
     path: '/confirm-device',
     security: 'REQUIRE_PRE_AUTH',
     roles: 'PUBLIC',
+    schema: confirmDeviceSchema,
     handler: confirmDeviceController
 }),
 
@@ -85,7 +97,7 @@ userRouteBuilder.build({
 userRouteBuilder.build({
     method: 'get',
     path: '/pending-authorization-devices',
-    security: 'REQUIRE_STORE', // Nível 2
+    security: 'REQUIRE_STORE',
     roles: [UserRole.GESTOR],
     handler: getPendingDevicesController
 });
@@ -93,9 +105,9 @@ userRouteBuilder.build({
 userRouteBuilder.build({
     method: 'post',
     path: '/approve-pending-device',
-    security: 'REQUIRE_STORE', // Nível 2
+    security: 'REQUIRE_STORE',
     roles: [UserRole.GESTOR],
-    //schema:
+    schema: approveDeviceByManagerSchema,
     handler: approveDeviceByManagerController
 });
 
@@ -104,6 +116,7 @@ userRouteBuilder.build({
     path: '/change-my-password',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: 'PUBLIC',
+    schema: setPermanentPasswordSchema,
     handler: setPermanentPasswordController
 });
 
@@ -112,6 +125,7 @@ userRouteBuilder.build({
     path: '/update-name/:target_user_id',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
+    schema: updateUserNameSchema,
     handler: updateUserNameController
 })
 
@@ -120,6 +134,7 @@ userRouteBuilder.build({
     path: '/update-password/:target_user_id',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
+    schema: updateUserPasswordSchema,
     handler: updateUserPasswordController
 })
 
@@ -128,6 +143,7 @@ userRouteBuilder.build({
     path: '/update-status/:target_user_id',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
+    schema: updateUserStatusSchema,
     handler: updateUserStatusController
 })
 
@@ -145,6 +161,7 @@ userRouteBuilder.build({
     path: `/unauthorize-device/:user_id_target/:device_id`,
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
+    schema: unauthorizeDeviceSchema,
     handler: unauthorizeDeviceController
 })
 

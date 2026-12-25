@@ -10,7 +10,8 @@ import { CacheKeys } from "../../../../shared/constants/cache-keys.js";
 interface IsetPermanentPasswordRequest {
     current_password: string,
     new_password: string,
-    userId: string
+    userId: string,
+    current_store_id: string
 }
 
 interface IsetPermanentPasswordResponse {
@@ -25,51 +26,41 @@ export class SetPermanentPasswordUseCase {
         private cacheProvider: ICacheProvider
     ){}
 
-    public async execute ({ current_password, new_password, userId }: IsetPermanentPasswordRequest): Promise<IsetPermanentPasswordResponse> {
+    public async execute ({ current_password, new_password, userId, current_store_id }: IsetPermanentPasswordRequest): Promise<IsetPermanentPasswordResponse> {
 
         const user: User | null = await this.userRepository.findSavedUserById(userId);
+        if (!user) throw new AppError("Usuario nao encontrado", 404, "USER_NOT_FOUND");
 
-        if(!user) throw new AppError("Usuario nao encontrado", 404, "USER_NOT_FOUND")
-        
-        if(current_password === new_password) throw new AppError("A nova senha deve ser diferente da atual", 400, "PASSWORDS_MUST_BE_DIFFERENT")
-        
-        const passwordMatch = await compare(current_password, user.passwordHash);
+        if (current_password === new_password) throw new AppError("A nova senha deve ser diferente da atual", 400, "PASSWORDS_MUST_BE_DIFFERENT");
 
-        if (!passwordMatch) throw new AppError("Senha atual incorreta", 401, "INVALID_CREDENTIALS") //401 é melhor aqui
-        
-        const hashedPassword = await hash(new_password, 8);
-        
-        let updatedUser: User = user.setNewPassword(hashedPassword);
+        const passwordMatch: boolean = await compare(current_password, user.passwordHash);
+        if (!passwordMatch) throw new AppError("Senha atual incorreta", 401, "INVALID_CREDENTIALS");
 
-        updatedUser = updatedUser.setMustChangePasswordToFalse();
+        const hashedPassword: string = await hash(new_password, 8);
+
+        const updatedUser: User = user
+            .setNewPassword(hashedPassword)
+            .setMustChangePasswordToFalse();
 
         //persiste no banco
         await this.userRepository.updateSavedUser(updatedUser);
 
-        // ==========================================================
-        // LÓGICA DO REDIS (WHITELIST)
-        // ==========================================================
-        
-        //gera nova versão (Invalida imediatamente o token antigo que está no cookie), que vai ser barrado pelo 'authMiddleware'
+        //gera nova versão: o token antigo passa a ser barrado pelo 'authMiddleware'
         const tokenNewVersion: number = Date.now();
 
-        //persiste no redis
-        const cacheKey: string = CacheKeys.User.TOKEN_VERSION(user.id);
-
         await this.cacheProvider.save(
-            cacheKey, 
-            tokenNewVersion.toString(), 
+            CacheKeys.User.TOKEN_VERSION(updatedUser.id),
+            tokenNewVersion.toString(),
             86400 //1 dia
         );
 
-        //gera o novo Token com a flag 'must_change_password' = false e a NOVA VERSÃO
-        const newToken = this.tokenProvider.generateToken(
+        const newToken: string = this.tokenProvider.generateToken(
             updatedUser.id,
             updatedUser.role,
-            updatedUser.storeId ? updatedUser.storeId : null,
-            false, //'must_change_password' agora é explicitamente false
+            current_store_id, //mantém a loja da sessão atual (o dono não tem storeId no banco)
+            updatedUser.mustChangePassword, //false, definido acima
             tokenNewVersion, //versão sincronizada com o redis
-            false
+            updatedUser.paying_user
         );
 
         return { token: newToken };

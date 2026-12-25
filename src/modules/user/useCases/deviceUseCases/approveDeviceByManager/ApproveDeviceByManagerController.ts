@@ -1,4 +1,3 @@
-import { AppError } from "../../../../../shared/errors/AppError.js";
 import type { ApproveDeviceByManagerUseCase } from "./ApproveDeviceByManagerUseCase.js";
 import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../../shared/infra/http/protocols.js";
 
@@ -16,10 +15,6 @@ export class ApproveDeviceByManagerController implements IController {
     handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
 
         const manager_store_id: string = req.user.store_id;
-        
-        if (!manager_store_id) {
-            throw new AppError("Contexto de loja obrigatório", 403, "STORE_CONTEXT_REQUIRED");
-        }
 
         const { target_user_id, device_id, device_name } = req.body as ApproveDeviceByManagerControllerInputDTO;
 

@@ -5,10 +5,13 @@ export class UpdateUserStatusController implements IController
  {
     constructor(private updateUserStatusUseCase: UpdateUserStatusUseCase) {}
 
-    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
+    handle = async (req: IAuthenticatedHttpRequest<
+        { active: boolean },
+        { target_user_id: string }
+        >): Promise<IHttpResponse> => {
         
-        const { target_user_id } = req.params;
-        const { active } = req.body;
+        const { target_user_id } = req.params!;
+        const { active } = req.body!;
 
         await this.updateUserStatusUseCase.execute({
             target_user_id,

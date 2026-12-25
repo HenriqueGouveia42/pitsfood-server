@@ -10,7 +10,8 @@ export const validateSchema = (schema: ZodType<any, any, any>) =>
         const validatedData = schema.parse({
             body: req.body,
             query: req.query,
-            params: req.params
+            params: req.params,
+            headers: req.headers // apenas validado: não reatribuímos req.headers, pois o Zod descartaria os headers fora do schema
         });
 
         // req.body e req.params aceitam reatribuição normal (graças ao body-parser e roteador)

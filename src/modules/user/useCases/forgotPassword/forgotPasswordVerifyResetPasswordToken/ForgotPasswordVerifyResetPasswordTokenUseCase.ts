@@ -7,6 +7,7 @@ import type { IPasswordResetRepository } from "../../../repositories/interfaces/
 import { MAX_FAILED_ATTEMPTS } from "../../../entities/passwordResetToken.js";
 import { UserRole } from "../../../entities/user.js";
 import type { UpdateForgottenPasswordAndConsumeTokenService } from "../../../services/uow/UpdateForgottenPasswordAndConsumeTokenService.js";
+import type { IWhiteListViaAuthTokenVersionService } from "../../../services/WhiteListViaAuthTokenVersionService.js";
 
 export type InputDTO = {
     email: string,
@@ -22,8 +23,8 @@ export class ForgotPasswordVerifyResetPasswordTokenUseCase{
         private userRepository: IUserRepository,
         private passwordResetRepository: IPasswordResetRepository,
         private hashedStringProvider: IHashedStringProvider,
-        private updateForgottenPasswordAndConsumeTokenService: UpdateForgottenPasswordAndConsumeTokenService
-        
+        private updateForgottenPasswordAndConsumeTokenService: UpdateForgottenPasswordAndConsumeTokenService,
+        private whiteListCache: IWhiteListViaAuthTokenVersionService
     ){}
 
     async execute(input: InputDTO): Promise<void>{
@@ -66,6 +67,9 @@ export class ForgotPasswordVerifyResetPasswordTokenUseCase{
             updated_password_user: user_updated_password,
             password_reset_token: password_reset_token
         })
+
+        // Troca a versão do token no Redis: todas as sessões abertas passam a ser barradas pelo 'authMiddleware'
+        await this.whiteListCache.execute({ user_id: user.id });
 
     }
 

@@ -25,9 +25,6 @@ export class UpdateUserStatusUseCase {
         const user_target = await this.userRepository.findSavedUserById(target_user_id);
         if (!user_target) throw new AppError("Usuario nao encontrado", 404, "USER_NOT_FOUND");
         
-        // Se o status já for o desejado, nem prossegue
-        if (user_target.active === active) return;
-
         const userTryingToUpdate = await this.userRepository.findSavedUserById(modifier_user_id);
         if (!userTryingToUpdate) throw new AppError("Usuario nao encontrado", 404, "USER_NOT_FOUND");
         if (userTryingToUpdate.role !== UserRole.GESTOR) throw new AppError("USUARIO NAO É GESTOR", 403, "USER_MUST_BE_GESTOR");
@@ -35,6 +32,17 @@ export class UpdateUserStatusUseCase {
         const store = await this.storeRepository.findSavedStoreById(modifier_user_store_id);
         if (!store) throw new AppError("Loja não encontrada", 404, "STORE_NOT_FOUND");
         if (store.ownerId !== userTryingToUpdate.id) throw new AppError("Usuario precisa ser dessa mesma loja", 404, "USER_MISMATCH");
+
+        const target_belongs_to_store: boolean =
+            user_target.id === store.ownerId ||
+            user_target.storeId === store.id;
+
+        if (!target_belongs_to_store) {
+            throw new AppError("Usuario alvo nao pertence a essa loja", 403, "STORE_MISMATCH");
+        }
+
+        // Se o status já for o desejado, nem prossegue
+        if (user_target.active === active) return;
 
         if (active === false && target_user_id === userTryingToUpdate.id) {
             throw new AppError("Dono da loja nao pode desativar a si mesmo", 403, "OWNER_CANNOT_DEACTIVATE_ITSELF");
@@ -64,9 +72,9 @@ export class UpdateUserStatusUseCase {
                 86400
             );
         }
-
+        
+        await this.userRepository.updateSavedUser(updatedUser);
         await this.cacheProvider.invalidate(CacheKeys.User.USERS_DATA(store.id));
 
-        await this.userRepository.updateSavedUser(updatedUser);
     }
 }

@@ -1,48 +1,37 @@
-import type { Request, Response } from "express"
-import { AppError } from "../../../../shared/errors/AppError.js"
 import { UpdateUserDataUseCase } from "./UpdateUserDataUseCase.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
+
 export interface IRequestController {
     name?: string;
     password?: string;
     active?: boolean;
 }
 
-export class UpdateUserDataController {
+export class UpdateUserDataController implements IController {
 
     constructor(
         private updateUserDataUseCase: UpdateUserDataUseCase
     ){}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
-        
-        const { target_user_id } = req.params;
+    handle = async (req: IAuthenticatedHttpRequest<IRequestController, { target_user_id: string }>): Promise<IHttpResponse> => {
 
-        if (!target_user_id) {
-            throw new AppError("ID do usuario a ser atualizado precisa vir nos params", 400, "TARGET_USER_ID_NOT_FOUND")
-        }
-
-        if(!req.user){
-            throw new AppError("req.user undefined");
-        }
-
-        const modifier_user_id  = req.user.id;
-        const modifier_user_store_id = req.user.store_id;
-
-        if(!modifier_user_id || !modifier_user_store_id){
-            throw new AppError("Erro em algum id");
-        }
-
-        const { name, password, active }: IRequestController = req.body;
+        const { target_user_id } = req.params!;
+        const { name, password, active } = req.body!;
 
         await this.updateUserDataUseCase.execute({
             target_user_id,
-            modifier_user_id,
-            modifier_user_store_id,
+            modifier_user_id: req.user.id,
+            modifier_user_store_id: req.user.store_id,
             name,
             password,
             active,
         });
 
-        return res.status(200).json({message: "Usuario atualizado com sucesso"})
+        return {
+            statusCode: 200,
+            body: {
+                message: "Usuario atualizado com sucesso"
+            }
+        }
     }
 }

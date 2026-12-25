@@ -93,7 +93,7 @@ export class User {
             if ((!is_valid_cnpj)&&(!is_valid_cpf)) throw new DomainError("Precisa de um CPF ou CNPJ valido");
         }
 
-        if (props.cpf_cnpj && props.role !== UserRole.GESTOR){
+         if (!props.cpf_cnpj && props.role === UserRole.GESTOR){
             throw new DomainError("Um gestor necessariamente precisa de um CPF/CNPJ")
         }
 
