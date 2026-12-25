@@ -4,7 +4,7 @@ import { Bill, type BuildBillProps } from "../../entities/bill.js";
 import { Product } from "../../../product/entities/product.js";
 import { DomainError } from "../../../../shared/errors/DomainError.js";
 import { PubSubChannels } from "../../../../shared/constants/pub-sub-channels.js";
-import { redisPublisher } from "../../../../shared/infra/redis/index.js";
+import { publishEvent } from "../../../../shared/infra/redis/publishEvent.js";
 
 type AdditionRepos = Pick<ITransactionRepositories, 
     "billRepository" | "physicalBillRepository" | "productRepository"
@@ -77,12 +77,12 @@ export class BatchAddItemsUseCase {
         const channel: string = PubSubChannels.Store.BILL_UPDATES(store_id);
 
         // disparo do evento (Redis Pub/Sub)
-        const payload = JSON.stringify({
+        const payload = {
             event: "BILL_UPDATED",
             bill_code: bill_code_gtin
-        })
+        }
 
-        await redisPublisher.publish(channel, payload)
+        publishEvent(channel, payload)
         
     }
 }

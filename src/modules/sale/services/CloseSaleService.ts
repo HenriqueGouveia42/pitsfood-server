@@ -1,7 +1,7 @@
 // src/modules/sale/services/CloseSaleService.ts
 import type { SaleProduct } from "@prisma/client";
 import { PubSubChannels } from "../../../shared/constants/pub-sub-channels.js";
-import { redisPublisher } from "../../../shared/infra/redis/index.js";
+import { publishEvent } from "../../../shared/infra/redis/publishEvent.js";
 import type { IUnitOfWork, ITransactionRepositories } from "../../../shared/infra/uow/interface/uow.interface.js";
 import type { Sale, SaleProductProp } from "../entities/sale.js";
 
@@ -83,11 +83,11 @@ export class CloseSaleService {
         if(billCodesToClose.length > 0){
 
             const channel: string = PubSubChannels.Store.BILL_UPDATES(sale.store_id);
-            const payload = JSON.stringify({
+            const payload = {
                 event: "BILLS_CLOSED",
                 bills_codes: billCodesToClose
-            });
-            await redisPublisher.publish(channel, payload);
+            };
+            publishEvent(channel, payload);
         }
     }
 }
