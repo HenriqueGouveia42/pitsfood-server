@@ -13,6 +13,9 @@ import { GetOpenBillByGtinCodeSchema } from "../zodSchemas/GetOpenBillByGtinCode
 import { sseController } from "../../../useCases/listenBillEvents/SSEController.js";
 import { deactivateItemController } from "../../../useCases/deactivateAndReactivateItem/deactivateItem/index.js";
 import { reactivateItemController } from "../../../useCases/deactivateAndReactivateItem/reactivateItem/index.js";
+import { findAllOpenBillsSchema } from "../zodSchemas/FindAllOpenBillsSchema.js";
+import { getPhysicalBillCodesSchema } from "../zodSchemas/GetPhysicalBillCodesSchema.js";
+import { billItemParamsSchema } from "../zodSchemas/BillItemParamsSchema.js";
 
 const billRouteBuilder = new SecureRouteBuilder();
 
@@ -21,7 +24,7 @@ billRouteBuilder.build({
     path: '/physical-bills-codes',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
-    // schema: physicalBillsCodesSchema, // missing zod schema
+    schema: getPhysicalBillCodesSchema,
     handler: getPhysicalBIllCodesController
 });
 
@@ -40,7 +43,7 @@ billRouteBuilder.build({
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.CAIXA, UserRole.VENDEDOR, UserRole.GESTOR],
     schema: billCodeExistsSchema,
-    handler: (request, response) => billCodeExistsController.handle(request, response)
+    handler: billCodeExistsController
 });
 
 billRouteBuilder.build({
@@ -49,7 +52,7 @@ billRouteBuilder.build({
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.CAIXA, UserRole.VENDEDOR, UserRole.GESTOR],
     schema: GetOpenBillByGtinCodeSchema,
-    handler: (request, response) => getOpenBillByGtinCodeController.handle(request, response)
+    handler: getOpenBillByGtinCodeController
 });
 
 billRouteBuilder.build({
@@ -57,7 +60,8 @@ billRouteBuilder.build({
     path: '/get-all-open-bills',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.CAIXA, UserRole.VENDEDOR, UserRole.GESTOR],
-    handler: (request, response) => findAllOpenBillsController.handle(request, response)
+    schema: findAllOpenBillsSchema,
+    handler: findAllOpenBillsController
 });
 
 billRouteBuilder.build({
@@ -65,6 +69,8 @@ billRouteBuilder.build({
     path:'/events/bills',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.CAIXA, UserRole.GESTOR, UserRole.VENDEDOR],
+    // Sem schema: o deviceId da query é validado pelo gate de dispositivo
+    // Sem adapter: SSE, ver SSEController, lá está documentada a razão
     handler: (request, response) => sseController.handle(request, response)
 })
 
@@ -73,7 +79,8 @@ billRouteBuilder.build({
     path:'/:bill_id/items/:bill_item_id',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.CAIXA, UserRole.GESTOR, UserRole.VENDEDOR],
-    handler: (request, response) => deactivateItemController.handle(request, response)
+    schema: billItemParamsSchema,
+    handler: deactivateItemController
 })
 
 billRouteBuilder.build({
@@ -81,7 +88,8 @@ billRouteBuilder.build({
     path:'/:bill_id/items/:bill_item_id',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.CAIXA, UserRole.GESTOR, UserRole.VENDEDOR],
-    handler: (request, response) => reactivateItemController.handle(request, response)
+    schema: billItemParamsSchema,
+    handler: reactivateItemController
 })
 
 export const billRoutes = billRouteBuilder.getRouter();

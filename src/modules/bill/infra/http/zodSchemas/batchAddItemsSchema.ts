@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { VALID_LETTERS } from "../../../functions/GenerateValidPhysicalBillCodes.js";
+
+const billCodeRegex: RegExp = new RegExp(`^\\d{3}[${VALID_LETTERS}]$`);
 
 const itemSchema = z.object({
     product_gtin: z
@@ -11,6 +14,7 @@ const itemSchema = z.object({
         .number({
             error: (issue) => issue.input === undefined ? "Quantidade é obrigatória" : "quantity precisa ser um número"
         })
+        .int({ error: "quantity precisa ser um número inteiro" })
         .min(1, { error: "quantity precisa ser no minimo 1" })
         .max(1000, { error: "quantity pode ser no maximo 1000" })
 
@@ -22,7 +26,11 @@ export const batchAddItemsSchema = z.object({
             .string({
                 error: (issue) => issue.input === undefined ? "Codigo da comanda é obrigatório" : "Codigo da comanda precisa ser uma string"
             })
-            .length(4, { error: "Codigo da comanda precisa ser de 4 numeros" }),
+            .trim()
+            .toUpperCase()
+            .regex(billCodeRegex, {
+                error: "O código deve conter 3 números seguidos de uma letra verificadora válida"
+            }),
 
         products_gtins_quantities: z
             .array(itemSchema, {

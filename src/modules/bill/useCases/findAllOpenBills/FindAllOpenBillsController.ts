@@ -1,18 +1,22 @@
-import type { Request, Response } from "express";
 import { FindAllOpenBillsUseCase } from "./FindAllOpenBillsUseCase.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class FindAllOpenBillsController {
+export class FindAllOpenBillsController implements IController {
     
     constructor(
         private findAllOpenBillsUseCase: FindAllOpenBillsUseCase
     ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response> {
+    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
         
         const store_id = req.user.store_id;
 
         const openBills = await this.findAllOpenBillsUseCase.execute(store_id);
 
-        return res.status(200).json(openBills);
+        return {
+            statusCode: 200,
+            body: openBills
+        }
+
     }
 }

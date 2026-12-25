@@ -1,4 +1,3 @@
-import type { IBillRepository } from "../../repositories/interfaces/bill.repository.interface.js";
 import { PhysicalBill } from "../../entities/physicalBIllCard.js";
 import { AppError } from "../../../../shared/errors/AppError.js";
 import type { ICacheProvider } from "../../../../shared/providers/interfaces/cacheProvider/ICacheProvider.js";
