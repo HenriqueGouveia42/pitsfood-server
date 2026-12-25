@@ -6,7 +6,7 @@ import type { IBillRepository } from "../../../repositories/interfaces/bill.repo
 import { User } from "../../../../user/entities/user.js"
 import type { Store } from "../../../../store/entities/store.js"
 import { PubSubChannels } from "../../../../../shared/constants/pub-sub-channels.js"
-import { redisPublisher } from "../../../../../shared/infra/redis/index.js"
+import { publishEvent } from "../../../../../shared/infra/redis/publishEvent.js"
 
 export type inputDTO = {
     bill_id: string,
@@ -64,12 +64,12 @@ export class DeactivateItemUseCase{
         const channel: string = PubSubChannels.Store.BILL_UPDATES(store.id);
 
         // disparo do evento (Redis Pub/Sub)
-        const payload = JSON.stringify({
+        const payload = {
             event: "BILL_UPDATED",
             bill_code: updated_bill.bill_code
-        });
+        };
 
-        await redisPublisher.publish(channel, payload)
+        publishEvent(channel, payload)
 
     }
 }
