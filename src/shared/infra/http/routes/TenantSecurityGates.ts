@@ -4,6 +4,7 @@ import { ensureStoreSelectedMiddleware } from "../middlewares/ensureStoreSelecte
 import { makeEnsureSubscriptionActiveMiddleware } from "../middlewares/makeEnsureSubscriptionActiveMiddleware.js";
 import { makePreAuthMiddleware } from "../middlewares/makePreAuthMiddleware.js";
 import { makeEnsureDeviceIsAuthorizedMiddleware } from "../middlewares/makeEnsureDeviceIsAuthorizedMiddleware.js";
+import { makeWebhookSecretMiddleware } from "../middlewares/makeWebhookSecretMiddleware.js";
 import { PrismaUserRepository } from "../../../../modules/user/repositories/implementations/prisma/user.repository.prisma.js";
 
 import { publicRateLimiter, authRateLimiter, tenantRateLimiter } from "../middlewares/rateLimiters.js";
@@ -32,11 +33,17 @@ const ensureSubscriptionActiveMiddleware = makeEnsureSubscriptionActiveMiddlewar
     cacheProvider
 )
 
-export type SecurityLevel = 'PUBLIC' | 'REQUIRE_AUTH' | 'REQUIRE_AUTH_AUTHORIZED_DEVICE' | 'REQUIRE_PRE_AUTH' | 'REQUIRE_STORE' | 'REQUIRE_ACTIVE_SUBSCRIPTION';
+const webhookSecretMiddleware = makeWebhookSecretMiddleware(process.env.ABACATE_PAY_WEBHOOK_SECRET);
+
+export type SecurityLevel = 'PUBLIC' | 'REQUIRE_WEBHOOK_SECRET' | 'REQUIRE_AUTH' | 'REQUIRE_AUTH_AUTHORIZED_DEVICE' | 'REQUIRE_PRE_AUTH' | 'REQUIRE_STORE' | 'REQUIRE_ACTIVE_SUBSCRIPTION';
 
 export const TenantGates: Record<SecurityLevel, RequestHandler[]> = {
     PUBLIC: [
-        publicRateLimiter // IP-based para proteger webhooks e rotas expostas
+        publicRateLimiter // IP-based para proteger rotas expostas
+    ],
+    REQUIRE_WEBHOOK_SECRET: [
+        publicRateLimiter, // Quem chama é o gateway de pagamento, sem sessão: usamos o limiter público (IP)
+        webhookSecretMiddleware
     ],
     REQUIRE_PRE_AUTH: [
         publicRateLimiter, // Ainda não há sessão completa, usamos o limiter público (IP)
