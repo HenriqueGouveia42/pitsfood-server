@@ -145,7 +145,7 @@ userRouteBuilder.build({
     path: `/unauthorize-device/:user_id_target/:device_id`,
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
-    handler: (request, response) => unauthorizeDeviceController.handle(request, response)
+    handler: unauthorizeDeviceController
 })
 
 export const userRoutes = userRouteBuilder.getRouter();
