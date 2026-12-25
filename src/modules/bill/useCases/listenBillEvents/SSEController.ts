@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
-import { redisSubscriber } from "../../../../shared/infra/redis/index.js"; // Ajuste o caminho
+import { redisSubscriber } from "../../../../shared/infra/redis/index.js";
 import { AppError } from "../../../../shared/errors/AppError.js";
 import { SSE_HEARTBEAT_INTERVAL_IN_MS } from "../../../../config/system_data.js";
 
-// dicionário em memória para guardar as conexões ativas.
+// Dicionário em memória para guardar as conexões ativas.
 
 // chave: 'store_id'
 // valor: Array de objetos 'Response' do Express
@@ -29,16 +29,19 @@ redisSubscriber.pSubscribe('comandas:loja:*', (message: string, channel: string)
     }
 });
 
+/*
+    EXCEÇÃO à regra dos controllers agnósticos: este depende do Express de propósito.
+
+    O SSE mantém a conexão aberta e escreve nela várias vezes (res.write), enquanto o
+    expressRouteAdapter responde um único JSON e encerra a requisição.
+*/
+
 export class SSEController {
     
     public handle(req: Request, res: Response): void {
-        
-        const store_id = req.user?.store_id;
 
-        if (!store_id) {
-            res.status(401).json({ error: "Acesso negado. Loja não identificada." });
-            return;
-        }
+        // O gate REQUIRE_ACTIVE_SUBSCRIPTION garante o usuário e a loja
+        const store_id: string = req.user!.store_id!;
 
         // configuração dos cabeçalhos para manter a conexão aberta (SSE)
         res.setHeader('Content-Type', 'text/event-stream');

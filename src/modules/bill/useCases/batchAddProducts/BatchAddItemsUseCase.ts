@@ -29,9 +29,6 @@ export class BatchAddItemsUseCase {
 
     async execute({ bill_code_gtin, user_id, store_id, products_gtins_quantities }: IBatchAddItemsRequest): Promise<void> {
 
-        if(!products_gtins_quantities || products_gtins_quantities.length === 0) 
-            throw new AppError("Lista de pares gtin-quantidade vazia ou nula", 400, "EMPTY_LIST");
-
         await this.uow.transaction<void, AdditionRepos>(async (repositories) => {
             
             const physicalBillCardExists: boolean = await repositories.physicalBillRepository.existsByCode(bill_code_gtin, store_id);

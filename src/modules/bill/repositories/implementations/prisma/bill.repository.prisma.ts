@@ -26,38 +26,6 @@ export class PrismaBillRepository implements IBillRepository {
         this.db = transactionClient ? transactionClient : globalPrisma
     }
 
-    private static entityToPrismaBillDataMapper(bill: EntityBill): Prisma.BillUncheckedCreateInput {
-        return {
-            bill_id: bill.bill_id,
-            bill_code_gtin: bill.bill_code,
-            status: bill.status,
-            created_at: new Date(bill.createdAt),
-            updated_at: new Date(bill.updatedAt),
-            closed_at: bill.closed_at ? new Date(bill.closed_at) : null,
-            
-            store_id: bill.store_id,
-
-            items: {
-                create: bill.items.map(item => ({
-                    bill_item_id: item.bill_item_id,
-                    price_at_addition: item.price_at_addition.toNumber(),
-                    product_name: item.product_name,
-                    product_gtin_code: item.product_gtin_code,
-
-                    store_id: bill.store_id,
-                    product_id: item.product_id,
-                    user_id: item.user_id,
-
-                    created_at: new Date(item.created_at),
-                    updated_at: new Date(item.updated_at ?? new Date()),
-
-                    active: item.active,
-                    deactivated_by_user_id: item.deactivated_by_user_id
-                }))
-            }
-        };
-    }
-
     
     private static prismaToEntityBillDataMapper(prismaData: PrismaBillWithItems): EntityBill {
         const billProps: BillProps = {
@@ -67,7 +35,7 @@ export class PrismaBillRepository implements IBillRepository {
             store_id: prismaData.store_id,
             created_at: prismaData.created_at.toISOString(),
             updated_at: prismaData.updated_at.toISOString(),
-            closed_at: prismaData.created_at.toISOString(),
+            closed_at: prismaData.closed_at ? prismaData.closed_at.toISOString() : null,
 
             items: prismaData.items
                 ? prismaData.items.map((item: PrismaBillProduct) => ({
@@ -103,17 +71,6 @@ export class PrismaBillRepository implements IBillRepository {
             created_at: prisma_physical_bill.created_at.toISOString(),
             updated_at: prisma_physical_bill.updated_at.toISOString(),
         });
-    }
-
-    private static entityToPrismaPhysicalBillDataMapper(entity_physical_bill: EntityPhysicalBill): Prisma.PhysicalBillCardCreateManyInput {
-        return {
-            id: entity_physical_bill.id,
-            code: entity_physical_bill.code,
-            store_id: entity_physical_bill.store_id,
-            is_lost: entity_physical_bill.is_lost,
-            created_at: new Date(entity_physical_bill.createdAt),
-            updated_at: new Date(entity_physical_bill.updatedAt)
-        };
     }
 
     async getPhysicalBills(store_id: string): Promise<EntityPhysicalBill[] | null> {

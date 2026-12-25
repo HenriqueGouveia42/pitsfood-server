@@ -1,6 +1,5 @@
 import { GetPhysicalBIllCodesController } from "./GetPhysicalBIllCodesController.js";
 import { GetPhysicalBIllCodesUseCase } from "./GetPhysicalBIllCodesUseCase.js";
-import { PrismaBillRepository } from "../../repositories/implementations/prisma/bill.repository.prisma.js";
 import { RedisCacheProvider } from "../../../../shared/infra/providers/implementations/cacheProvider/RedisCacheProvider.js";
 import type { IController } from "../../../../shared/infra/http/protocols.js";
 import type { RequestHandler } from "express";

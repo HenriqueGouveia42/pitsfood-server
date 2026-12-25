@@ -1,20 +1,17 @@
-import type { Request, Response } from "express";
 import { DeactivateItemUseCase } from "./DeactivateItemUseCase.js";
-import { AppError } from "../../../../../shared/errors/AppError.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../../shared/infra/http/protocols.js";
 
-export class DeactivateItemController{
+export class DeactivateItemController implements IController {
     constructor(
         private deactivateItemUseCase: DeactivateItemUseCase
     ){}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
 
         const { bill_id, bill_item_id } = req.params;
 
-        const store_id = req.user?.store_id
-        const user_id = req.user?.id
-
-        if(!bill_id || !bill_item_id || !store_id || !user_id) throw new AppError("Parametros insuficientes");
+        const store_id = req.user.store_id
+        const user_id = req.user.id
 
         await this.deactivateItemUseCase.execute({
             bill_id,
@@ -23,7 +20,12 @@ export class DeactivateItemController{
             user_id
         })
 
-        return res.status(200).json({message: "Item removido com sucesso"});
+        return {
+            statusCode: 200,
+            body: {
+                message: "Item removido com sucesso"
+            }
+        }
 
     } 
 }
