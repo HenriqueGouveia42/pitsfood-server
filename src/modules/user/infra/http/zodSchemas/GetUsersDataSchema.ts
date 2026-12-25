@@ -2,12 +2,12 @@ import { z } from "zod";
 
 export const getUsersDataSchema = z.object({
     query: z.object({
+        
         active: z.enum(["true", "false"], {
             message: "O parâmetro 'active' deve ser 'true' ou 'false'"
         })
-        .optional() // É opcional (pode ser undefined)
+        .optional()
        
-        .transform((val) => val === "true")
     })
-    .strict() //rejeita parâmetros estranhos na URL (ex: ?batata=123)
+    .strict()
 });

@@ -1,17 +1,17 @@
-import type { Request, Response } from "express";
-import { AppError } from "../../../../shared/errors/AppError.js";
 import { UpdateUserStatusUseCase } from "./UpdateUserStatusUseCase.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class UpdateUserStatusController {
+export class UpdateUserStatusController implements IController
+ {
     constructor(private updateUserStatusUseCase: UpdateUserStatusUseCase) {}
 
-    public async handle(req: Request, res: Response): Promise<Response> {
-        const { target_user_id } = req.params;
-        if (!target_user_id) throw new AppError("ID do usuario precisa vir nos params", 400);
-        if (!req.user || !req.user.id || !req.user.store_id) throw new AppError("Erro na sessao", 401);
-
-        const { active } = req.body;
-        if (typeof active !== "boolean") throw new AppError("Status de ativação é obrigatório", 400);
+    handle = async (req: IAuthenticatedHttpRequest<
+        { active: boolean },
+        { target_user_id: string }
+        >): Promise<IHttpResponse> => {
+        
+        const { target_user_id } = req.params!;
+        const { active } = req.body!;
 
         await this.updateUserStatusUseCase.execute({
             target_user_id,
@@ -20,6 +20,12 @@ export class UpdateUserStatusController {
             active,
         });
 
-        return res.status(200).json({ message: "Status atualizado com sucesso" });
+        return {
+            statusCode: 200,
+            body: {
+                message: "Status atualizado com sucesso"
+            }
+        }
+
     }
 }

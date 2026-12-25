@@ -7,6 +7,8 @@ import { BcryptjsHashedStringProvider } from "../../../../../shared/infra/provid
 
 import { UpdateForgottenPasswordAndConsumeTokenService } from "../../../services/uow/UpdateForgottenPasswordAndConsumeTokenService.js";
 
+import { WhiteListViaAuthTokenVersionService, type IWhiteListViaAuthTokenVersionService } from "../../../services/WhiteListViaAuthTokenVersionService.js";
+import { RedisCacheProvider } from "../../../../../shared/infra/providers/implementations/cacheProvider/RedisCacheProvider.js";
 import { PrismaUnitOfWork } from "../../../../../shared/infra/uow/implementations/PrismaUnitOfWork.js";
 import type { IController } from "../../../../../shared/infra/http/protocols.js";
 import type { RequestHandler } from "express";
@@ -22,12 +24,15 @@ const updateForgottenPasswordAndConsumeTokenService: UpdateForgottenPasswordAndC
 const userRepository: PrismaUserRepository = new PrismaUserRepository();
 const resetPasswordRepository: PrismaResetPassword = new PrismaResetPassword();
 const hashedStringProvider: BcryptjsHashedStringProvider = new BcryptjsHashedStringProvider();
+const cacheProvider: RedisCacheProvider = new RedisCacheProvider();
+const whiteListCache: IWhiteListViaAuthTokenVersionService = new WhiteListViaAuthTokenVersionService(cacheProvider);
 
 const forgotPasswordVerifyResetPasswordTokenUseCase: ForgotPasswordVerifyResetPasswordTokenUseCase = new ForgotPasswordVerifyResetPasswordTokenUseCase(
     userRepository,
     resetPasswordRepository,
     hashedStringProvider,
-    updateForgottenPasswordAndConsumeTokenService
+    updateForgottenPasswordAndConsumeTokenService,
+    whiteListCache
 );
 
 const IForgotPasswordVerifyResetPasswordTokenController: IController = new ForgotPasswordVerifyResetPasswordTokenController(

@@ -24,43 +24,33 @@ export class GetUsersDataUseCase {
 
     async execute(store_id: string, active?: string): Promise<GetUsersDataUseCaseOutputDTO[]> {
 
-        let active_filter: boolean | undefined = undefined;
+        // O cache guarda sempre a lista completa; o filtro é aplicado em memória
+        const cacheKey: string = CacheKeys.User.USERS_DATA(store_id);
 
-        if (active === 'true') {
-            active_filter = true;
-        } else if (active === 'false') {
-            active_filter = false;
-        }
-        
-        const cacheKey: string = CacheKeys.User.USERS_DATA(store_id, active_filter);
+        let usersData: GetUsersDataUseCaseOutputDTO[] | null =
+            await this.cacheProvider.get<GetUsersDataUseCaseOutputDTO[]>(cacheKey);
 
-        const cachedUsers = await this.cacheProvider.get<GetUsersDataUseCaseOutputDTO[]>(cacheKey);
-
-        if (cachedUsers) {
-            return cachedUsers; 
-        }
-        
         //CACHE MISS
+        if (!usersData) {
+            const users: User[] = await this.userRepository.listAllSavedUsers(store_id);
 
-        const users: User[] = await this.userRepository.listAllSavedUsers(store_id, active_filter);
+            usersData = users.map((user) => ({
+                name: user.username,
+                user_id: user.id,
+                role: user.role,
+                active: user.active,
+                email: user.email,
+                cpf_cnpj: user.cpf_cnpj,
+                phone: user.phone ? user.phone : null,
+                authorized_devices: user.authorized_devices ? user.authorized_devices : []
+            }));
 
-        const usersDataToReturn: GetUsersDataUseCaseOutputDTO[] = users.map((user) => ({
-            name: user.username, 
-            user_id: user.id,
-            role: user.role,
-            active: user.active,
-            email: user.email,
-            cpf_cnpj: user.cpf_cnpj,
-            phone: user.phone ? user.phone : null,
-            authorized_devices: user.authorized_devices ? user.authorized_devices : []
-        }));
+            await this.cacheProvider.save(cacheKey, usersData, 86400);
+        }
 
-        await this.cacheProvider.save(
-            cacheKey,
-            usersDataToReturn,
-            86400
-        );
+        if (active === undefined) return usersData;
 
-        return usersDataToReturn;
+        const active_filter: boolean = active === 'true';
+        return usersData.filter((user) => user.active === active_filter);
     }
 }

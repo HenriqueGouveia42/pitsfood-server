@@ -20,7 +20,7 @@ export class IsLoggedInController implements IController {
     handle = async(req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
 
         const  user_id = req.user.id;
-        const current_store_id = req.user?.store_id;
+        const current_store_id = req.user.store_id;
 
         const user: User | null = await this.userRepository.findSavedUserById(user_id);
         if (!user) throw new AppError("Usuario nao encontrado", 404, "USER_NOT_FOUND")

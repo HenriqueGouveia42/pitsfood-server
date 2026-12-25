@@ -15,7 +15,6 @@ import { validCNPJ } from "../../../../shared/validators/valid.cnpj.js";
 import { PLAN_LIMITS } from "../../../../config/plans.config.js";
 import { SubscriptionPlan } from "../../../store/entities/store.enums.js";
 import { CacheKeys } from "../../../../shared/constants/cache-keys.js";
-import { uuid } from "zod";
 
 interface RegisterEmployeeUseCaseRequest{
     name: string,
@@ -112,11 +111,12 @@ export class RegisterEmployeeUseCase{
         }
         const user: User = User.buildUser(build_props);
 
+        await this.userRepository.saveUser(user);
+
         //limpa o cache
         const cacheKey: string = CacheKeys.User.USERS_DATA(store.id);
         await this.cacheProvider.invalidate(cacheKey);
 
-        await this.userRepository.saveUser(user);
 
         const response: RegisterEmployeeUseCaseResponse = {
             name: user.username,

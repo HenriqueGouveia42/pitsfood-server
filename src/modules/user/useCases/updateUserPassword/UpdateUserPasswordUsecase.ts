@@ -39,6 +39,10 @@ export class UpdateUserPasswordUseCase {
         if (!store) throw new AppError("Loja não encontrada", 404, "STORE_NOT_FOUND");
         if (store.ownerId !== userTryingToUpdate.id) throw new AppError("Apenas o Dono da Loja tem permissão para isso", 403, "MUST_BE_STORE_OWNER");
 
+        if (user_target.storeId !== store.id) {
+            throw new AppError("Usuario alvo nao pertence a essa loja", 403, "STORE_MISMATCH");
+        }
+
         const hashedPassword: string = await hash(password, 8);
         const updatedUser: User = user_target.setNewPassword(hashedPassword).setMustChangePasswordToTrue();
 

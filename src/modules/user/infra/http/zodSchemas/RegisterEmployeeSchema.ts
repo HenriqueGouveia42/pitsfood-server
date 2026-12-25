@@ -13,9 +13,11 @@ export enum UserRole {
 export const registerEmployeeSchema = z.object({
     body: z.object({
         name: z
-            .string({ message: "O nome é obrigatório e deve ser texto" })
-            .min(3, { message: "O nome deve ter no mínimo 3 caracteres" }),
-
+        .string({ message: "O nome é obrigatório e deve ser texto" })
+        .trim()
+        .min(3, { message: "O nome deve ter no mínimo 3 caracteres" })
+        .max(50, { message: "O nome deve ter no máximo 50 caracteres" }),
+        
         role: z.nativeEnum(UserRole),
         
         plain_text_password: z

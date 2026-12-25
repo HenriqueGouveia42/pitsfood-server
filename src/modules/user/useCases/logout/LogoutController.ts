@@ -1,4 +1,3 @@
-import type { Request, Response } from "express"
 import type { IController, IHttpRequest, IHttpResponse, ICookieOptions } from "../../../../shared/infra/http/protocols.js";
 
 export class LogoutController implements IController{

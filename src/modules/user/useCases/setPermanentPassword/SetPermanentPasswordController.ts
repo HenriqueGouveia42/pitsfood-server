@@ -1,37 +1,63 @@
-import type { Request, Response } from "express"
 import { SetPermanentPasswordUseCase } from "./SetPermanentPasswordUseCase.js"
-import { AppError } from "../../../../shared/errors/AppError.js";
+import type { IAuthenticatedHttpRequest, IController, ICookieOptions, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class SetPermanentPasswordController {
+export type SetPermanentPasswordControllerInputDTO = {
+    current_password: string,
+    new_password: string
+}
+
+export class SetPermanentPasswordController implements IController {
 
     constructor(
         private setPermanentPasswordUseCase: SetPermanentPasswordUseCase
     ){}
 
-    public handle = async (req: Request, res: Response): Promise<Response> => { // Arrow function para evitar bind
+    
+    private getCookieOptions(maxAge: number): ICookieOptions {
+        const isCrossDomain: boolean =
+            process.env.NODE_ENV === 'production' ||
+            process.env.USING_TUNNEL === 'true';
 
-        const { current_password, new_password } = req.body
-        const userId = req.user.id;
+        return {
+            httpOnly: true,
+            secure: isCrossDomain,
+            sameSite: isCrossDomain ? 'none' : 'lax',
+            maxAge,
+            path: '/'
+        };
+    }
 
-        //use case devolve o token pronto
-        const { token } = await this.setPermanentPasswordUseCase.execute({ 
-            current_password, 
-              new_password, 
-            userId 
-          });
+    public handle = async (req: IAuthenticatedHttpRequest<SetPermanentPasswordControllerInputDTO>): Promise<IHttpResponse> => {
 
-          //define o cookie
-          res.cookie('token', token, {
-              httpOnly: true,
-              secure: process.env.NODE_ENV === 'production',
-              sameSite: 'strict',
-              maxAge: 1000 * 60 * 60 * 24,
-              path: '/'
-           })
+        const { current_password, new_password } = req.body!;
+        const isMobileClient: boolean = req.headers?.['x-client-type'] === 'mobile';
 
-          return res.status(200).json({
-               message: "Senha alterada com sucesso. Sua sessão foi renovada."
-           })       
-            
+        const { token } = await this.setPermanentPasswordUseCase.execute({
+            current_password,
+            new_password,
+            userId: req.user.id,
+            current_store_id: req.user.store_id
+        });
+
+        const responsePayload: { message: string, token?: string } = {
+            message: "Senha alterada com sucesso. Sua sessão foi renovada."
+        };
+
+        // O mobile não usa cookie httpOnly, então recebe o token no corpo
+        if (isMobileClient) {
+            responsePayload.token = token;
+        }
+
+        return {
+            statusCode: 200,
+            body: responsePayload,
+            cookies: [
+                {
+                    name: 'token',
+                    value: token,
+                    options: this.getCookieOptions(1000 * 60 * 60 * 24) // 1 dia
+                }
+            ]
+        };
     }
 }
