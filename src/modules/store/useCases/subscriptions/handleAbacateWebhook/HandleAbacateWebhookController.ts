@@ -1,7 +1,5 @@
-import type { Request, Response } from "express";
-import { HandleAbacateWebhookUseCase } from "./HandleAbacateWebhookUseCase.js";
-import { AppError } from "../../../../../shared/errors/AppError.js";
-import type { IWebhookRequest } from "./HandleAbacateWebhookUseCase.js";
+import type { HandleAbacateWebhookUseCase, IWebhookRequest } from "./HandleAbacateWebhookUseCase.js";
+import type { IController, IHttpRequest, IHttpResponse } from "../../../../../shared/infra/http/protocols.js";
 
 /*
     Exemplo do Novo Payload de Webhook da v2 (transparent.completed):
@@ -55,27 +53,27 @@ import type { IWebhookRequest } from "./HandleAbacateWebhookUseCase.js";
 }
 */
 
-export class HandleAbacateWebhookController {
+export class HandleAbacateWebhookController implements IController {
     
     constructor(
         private useCase: HandleAbacateWebhookUseCase
     ) {}
 
-    async handle(req: Request, res: Response): Promise<Response> {
-        
-        const { 
-            event, 
-            data 
-        }: IWebhookRequest = req.body;
+    handle = async (req: IHttpRequest<IWebhookRequest>): Promise<IHttpResponse> => {
 
-        if (!event || !data) throw new AppError("Erro de integracao com o gateway de pagamento", 400, "INTEGRATION_ERROR");
-           
+        const { event, data } = req.body!;
+
         await this.useCase.execute({
             event,
             data
         });
 
-        // A AbacatePay exige um status HTTP 200 rápido para não tentar reenviar o evento (Backoff)
-        return res.status(200).send();
+        // A AbacatePay exige um status 2xx rápido para não reenviar o evento (Backoff). O corpo é ignorado
+        return {
+            statusCode: 200,
+            body: {
+                ok: true
+            }
+        }
     }
 }

@@ -13,7 +13,9 @@ export const expressRouteAdapter = (controller: IController): RequestHandler => 
                 headers: req.headers as Record<string, string | string[] | undefined>,
                 // Dados que os middlewares injetam no req do Express
                 user: (req as any).user, 
-                preAuthUserId: (req as any).preAuthUserId
+                preAuthUserId: (req as any).preAuthUserId,
+                // Só existe nas rotas que usam o multer
+                ...(req.file && { file: { buffer: req.file.buffer, mimetype: req.file.mimetype } })
             };
 
             // 2. Chama o controller agnóstico passando apenas o IHttpRequest

@@ -1,26 +1,34 @@
-import type { Request, Response } from "express";
 import type { CreateStoreUseCase } from "./CreateStoreUseCase.js";
-import { AppError } from "../../../../shared/errors/AppError.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class CreateStoreController{
+export type CreateStoreControllerInputDTO = {
+    name: string;
+    cnpj: string | null;
+    affiliate_id?: string | null;
+}
+
+export class CreateStoreController implements IController {
     constructor(
         private createStoreUseCase: CreateStoreUseCase
     ){}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IAuthenticatedHttpRequest<CreateStoreControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { name, cnpj, affiliate_id } = req.body;
-
-        const owner_id = req.user.id;
+        const { name, cnpj, affiliate_id } = req.body!;
+        const owner_id: string = req.user.id;
 
         await this.createStoreUseCase.execute({
             name,
             cnpj,
             owner_id,
-            affiliate_id
-        })
+            affiliate_id: affiliate_id ?? null
+        });
 
-        return res.status(201).json({message: "Loja criada com sucesso"})
-
+        return {
+            statusCode: 201,
+            body: {
+                message: "Loja criada com sucesso"
+            }
+        }
     }
 }

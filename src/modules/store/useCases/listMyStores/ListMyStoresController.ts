@@ -1,22 +1,21 @@
-import type { Request, Response } from "express"
-import { ListMyStoresUseCase } from "./ListMyStoresUseCase.js"
-import { AppError } from "../../../../shared/errors/AppError.js"
+import type { ListMyStoresUseCase, UseCaseResponseDTO } from "./ListMyStoresUseCase.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-import type { UseCaseResponseDTO } from "./ListMyStoresUseCase.js";
-
-export class ListMyStoresController{
+export class ListMyStoresController implements IController {
     constructor(
-        private listMyStoreUseCase:  ListMyStoresUseCase
+        private listMyStoresUseCase: ListMyStoresUseCase
     ){}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
 
-        const user_id = req.user.id;
-        const is_paying_user = req.user.is_paying_user;
+        const user_id: string = req.user.id;
+        const is_paying_user: boolean = req.user.is_paying_user;
 
-        const stores_data: UseCaseResponseDTO = await this.listMyStoreUseCase.execute({user_id, is_paying_user});
+        const stores_data: UseCaseResponseDTO = await this.listMyStoresUseCase.execute({ user_id, is_paying_user });
 
-        return res.status(200).json(stores_data)
-
+        return {
+            statusCode: 200,
+            body: stores_data
+        }
     }
 }

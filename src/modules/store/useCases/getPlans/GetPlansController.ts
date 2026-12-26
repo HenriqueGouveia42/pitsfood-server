@@ -1,15 +1,18 @@
-import type { Request, Response } from "express";
 import type { GetPlansUseCase } from "./GetPlansUseCase.js";
+import type { IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class GetPlansController{
+export class GetPlansController implements IController {
     constructor(
         private getPlansUseCase: GetPlansUseCase
     ){}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (): Promise<IHttpResponse> => {
 
-        const response = await this.getPlansUseCase.execute();
+        const plans = await this.getPlansUseCase.execute();
 
-        return res.status(200).json(response);
+        return {
+            statusCode: 200,
+            body: plans
+        }
     }
 }

@@ -1,81 +1,75 @@
-import type { Request, Response, CookieOptions } from "express";
-import { LoginIntoStoreUseCase } from "./LoginIntoStoreUseCase.js";
-import { AppError } from "../../../../shared/errors/AppError.js";
+import type { LoginIntoStoreResult, LoginIntoStoreUseCase } from "./LoginIntoStoreUseCase.js";
+import type { ICookieOptions, IController, IHttpResponse, ILobbyHttpRequest } from "../../../../shared/infra/http/protocols.js";
 
-export class LoginIntoStoreController {
-    
+export class LoginIntoStoreController implements IController {
+
     constructor(
-        private loginIntoStoreUseCase: LoginIntoStoreUseCase
+        private readonly loginIntoStoreUseCase: LoginIntoStoreUseCase,
+        private readonly isCrossDomain: boolean
     ){}
 
-    // Helper para gerar as opções do cookie dinamicamente (idêntico ao LoginController)
-    private getCookieOptions(maxAge: number): CookieOptions {
-        const isCrossDomain = 
-            process.env.NODE_ENV === 'production' || 
-            process.env.USING_TUNNEL === 'true';
-
+    private getCookieOptions(maxAge: number): ICookieOptions {
         return {
             httpOnly: true,
-            secure: isCrossDomain, 
-            sameSite: isCrossDomain ? 'none' : 'lax', 
+            secure: this.isCrossDomain,
+            sameSite: this.isCrossDomain ? 'none' : 'lax',
             maxAge,
             path: '/'
         };
     }
 
-    public async handle(req: Request, res: Response): Promise<Response> {
-       
-        if (!req.user) {
-            throw new AppError("req.user ausente", 404, "REQ_USER_NOT_FOUND");
-        }
+    handle = async (req: ILobbyHttpRequest<{ store_id_to_login: string }>): Promise<IHttpResponse> => {
 
-        const user_id = req.user.id;
-        const token_version = req.user.token_version;
-        const current_store_id = req.user.store_id;
-        const { store_id_to_login } = req.body;
+        const { store_id_to_login } = req.body!;
+        const isMobileClient: boolean = req.headers?.['x-client-type'] === 'mobile';
 
-        // 1. Identifica se o client é Mobile
-        const isMobileClient: boolean = req.headers['x-client-type'] === 'mobile';
-
-        const result = await this.loginIntoStoreUseCase.execute({
-            user_id,
+        const result: LoginIntoStoreResult = await this.loginIntoStoreUseCase.execute({
+            user_id: req.user.id,
             store_id_to_login,
-            token_version,
-            current_store_id
+            token_version: req.user.token_version,
+            current_store_id: req.user.store_id
         });
-        
-        // 2. Se detectou conflito, limpa o cookie corrompido e avisa o front-end
+
+        // Já existe uma loja na sessão: limpa o cookie e avisa o front-end para refazer o login
         if (result.status === "CONFLICT_ALREADY_LOGGED_IN") {
-            // maxAge 0 para forçar a expiração imediata do cookie no browser
-            res.clearCookie('token', this.getCookieOptions(0));
-            
-            return res.status(409).json({
-                message: result.message,
-                action: "RELOGIN_REQUIRED" 
-            });
+            return {
+                statusCode: 409,
+                body: {
+                    message: result.message,
+                    action: "RELOGIN_REQUIRED"
+                },
+                cookies: [
+                    {
+                        name: 'token',
+                        value: '',
+                        options: this.getCookieOptions(0) // maxAge 0 deleta o cookie no navegador
+                    }
+                ]
+            };
         }
 
-        // 3. Caminho de sucesso: extrai o novo token e o user atualizado
         const { token, user } = result.data;
 
-        // 4. Sempre seta o cookie (atende aos browsers)
-        res.cookie(
-            'token', 
-            token, 
-            this.getCookieOptions(1000 * 60 * 60 * 24) // 1 dia
-        );
-
-        // 5. Prepara a resposta base
-        const responsePayload: any = {
+        const responsePayload: { message: string, user: typeof user, token?: string } = {
             message: "Usuario vinculado a loja com sucesso",
-            user: user
+            user
         };
 
-        // 6. Injeta o token no JSON apenas se for Mobile
+        // O mobile não usa cookie httpOnly, então recebe o token no corpo
         if (isMobileClient) {
             responsePayload.token = token;
         }
 
-        return res.status(200).json(responsePayload);
+        return {
+            statusCode: 200,
+            body: responsePayload,
+            cookies: [
+                {
+                    name: 'token',
+                    value: token,
+                    options: this.getCookieOptions(1000 * 60 * 60 * 24) // 1 dia
+                }
+            ]
+        };
     }
 }

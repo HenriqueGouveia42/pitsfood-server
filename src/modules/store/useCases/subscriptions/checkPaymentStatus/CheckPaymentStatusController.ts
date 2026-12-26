@@ -1,33 +1,24 @@
-import type { Request, Response } from "express";
-import { CheckPaymentStatusUseCase } from "./CheckPaymentStatusUseCase.js";
-import { AppError } from "../../../../../shared/errors/AppError.js";
+import type { CheckPaymentStatusUseCase } from "./CheckPaymentStatusUseCase.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../../shared/infra/http/protocols.js";
 
-export class CheckPaymentStatusController {
+export class CheckPaymentStatusController implements IController {
     constructor(
         private checkPaymentStatusUseCase: CheckPaymentStatusUseCase
     ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response> {
-        
-        // ID da fatura vem pela URL: /check-payment-status/:invoice_id
-        const { invoice_id } = req.params;
-        
-        // store_id vem do token JWT interceptado pelo middleware (conforme a tipagem Express.Request enviada)
-        const store_id = req.user?.store_id;
+    handle = async (req: IAuthenticatedHttpRequest<unknown, { invoice_id: string }>): Promise<IHttpResponse> => {
 
-        if (!invoice_id) {
-            throw new AppError("O ID da fatura é obrigatório.", 400, "MISSING_INVOICE_ID");
-        }
-
-        if (!store_id || typeof store_id !== 'string') {
-            throw new AppError("Loja não identificada na requisição.", 401, "UNAUTHORIZED_STORE");
-        }
+        const { invoice_id } = req.params!;
+        const store_id: string = req.user.store_id;
 
         const statusData = await this.checkPaymentStatusUseCase.execute({
             invoice_id,
             store_id
         });
 
-        return res.status(200).json(statusData);
+        return {
+            statusCode: 200,
+            body: statusData
+        }
     }
 }
