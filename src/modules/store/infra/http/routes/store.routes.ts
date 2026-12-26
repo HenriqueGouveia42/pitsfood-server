@@ -21,9 +21,14 @@ import { updateStoreNameSchema } from "../zodSchemas/UpdateStoreNameSchema.js";
 import { checkPaymentStatusSchema } from "../zodSchemas/CheckPaymentStatusSchema.js";
 import { simulateSubscriptionPaymentSchema } from "../zodSchemas/SimulateSubscriptionPaymentSchema.js";
 import { listMyStoresSchema } from "../zodSchemas/ListMyStoresSchema.js";
+import { renewSubscriptionSchema } from "../zodSchemas/RenewSubscriptionSchema.js";
+import { generateFirstSubscriptionPixSchema } from "../zodSchemas/GenerateFirstSubscriptionPixSchema.js";
+import { updateStoreIconSchema } from "../zodSchemas/UpdateStoreIconSchema.js";
+import { loginIntoStoreSchema } from "../zodSchemas/LoginIntoStoreSchema.js";
 // Uploads
 import multer from "multer";
 import { uploadConfig } from "../../../../../config/uploads.js"; 
+import { ensureFileUploadedMiddleware } from "../../../../../shared/infra/http/middlewares/ensureFileUploadedMiddleware.js";
 import { renewSubscriptionController } from "../../../useCases/subscriptions/renewSubscription/index.js";
 import { simulateSubscriptionPaymentController } from "../../../useCases/subscriptions/simulateSubscriptionPayment/index.js";
 
@@ -47,7 +52,7 @@ storeRouteBuilder.build({
     security: 'REQUIRE_AUTH',
     roles: [UserRole.GESTOR],
     schema: createStoreSchema,
-    handler: (request, response) => createStoreController.handle(request, response)
+    handler: createStoreController
 });
 
 storeRouteBuilder.build({
@@ -64,8 +69,8 @@ storeRouteBuilder.build({
     path: '/login-into-store',
     security: 'REQUIRE_AUTH_AUTHORIZED_DEVICE',
     roles: [UserRole.GESTOR],
-    // schema: loginIntoStoreSchema, // Adicionar quando criar o schema
-    handler: (request, response) => loginIntoStoreController.handle(request, response)
+    schema: loginIntoStoreSchema,
+    handler: loginIntoStoreController
 });
 
 storeRouteBuilder.build({
@@ -73,7 +78,8 @@ storeRouteBuilder.build({
     path: '/generate-first-subscription-pix',
     security: 'REQUIRE_STORE',
     roles: [UserRole.GESTOR],
-    handler: (request, response) => generateFirstSubscriptionPixController.handle(request, response)
+    schema: generateFirstSubscriptionPixSchema,
+    handler: generateFirstSubscriptionPixController
 });
 
 storeRouteBuilder.build({
@@ -117,8 +123,8 @@ storeRouteBuilder.build({
     path: '/renew-subscription',
     security: 'REQUIRE_STORE',
     roles: [UserRole.GESTOR],
-    // schema: renewSubscriptionSchema, // Adicionar quando criar o schema
-    handler: (request, response) => renewSubscriptionController.handle(request, response)
+    schema: renewSubscriptionSchema,
+    handler: renewSubscriptionController
 });
 
 storeRouteBuilder.build({
@@ -135,8 +141,9 @@ storeRouteBuilder.build({
     path: '/icon',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
-    middlewares: [upload.single("icon")], // Middleware injetado perfeitamente
-    handler: (request, response) => updateStoreIconController.handle(request, response)
+    schema: updateStoreIconSchema,
+    middlewares: [upload.single("icon"), ensureFileUploadedMiddleware], // A ordem importa: o multer preenche req.file
+    handler: updateStoreIconController
 });
 
 storeRouteBuilder.build({
@@ -148,12 +155,5 @@ storeRouteBuilder.build({
     handler: updateStoreDataController
 });
 
-storeRouteBuilder.build({
-    method: 'post',
-    path: '/renew-subscription',
-    security: 'REQUIRE_STORE',
-    roles: [UserRole.GESTOR],
-    handler: (request, response) => renewSubscriptionController.handle(request, response)
-})
 
 export const storeRoutes = storeRouteBuilder.getRouter();

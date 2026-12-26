@@ -6,6 +6,9 @@ import { PrismaUserRepository } from "../../../../user/repositories/implementati
 import { PrismaSubscriptionInvoiceRepository } from "../../../repositories/implementations/prisma/subscriptionInvoice.repository.prisma.js";
 import { SubscriptionCalculator } from "../../../providers/SubscriptionCalculator.js";
 import { AbacatePayProvider } from "../../../../../shared/infra/providers/implementations/paymentProvider/AbacatePayProvider.js";
+import type { IController } from "../../../../../shared/infra/http/protocols.js";
+import type { RequestHandler } from "express";
+import { expressRouteAdapter } from "../../../../../shared/infra/http/adapters/expressRouteAdapter.js";
 
 const storeRepository: PrismaStoreRepository = new PrismaStoreRepository();
 const userRepository: PrismaUserRepository = new PrismaUserRepository();
@@ -22,9 +25,11 @@ const renewSubscriptionUseCase: RenewSubscriptionUseCase =
         paymentProvider
     );
 
-const renewSubscriptionController: RenewSubscriptionController = 
+const IRenewSubscriptionController: IController = 
     new RenewSubscriptionController(
         renewSubscriptionUseCase
     );
+
+const renewSubscriptionController: RequestHandler = expressRouteAdapter(IRenewSubscriptionController)
 
 export { renewSubscriptionController }

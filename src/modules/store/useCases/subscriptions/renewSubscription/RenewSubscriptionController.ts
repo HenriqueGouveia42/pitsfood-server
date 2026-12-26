@@ -1,20 +1,15 @@
-import type { Request, Response } from "express";
 import { RenewSubscriptionUseCase } from "./RenewSubscriptionUseCase.js";
-import { AppError } from "../../../../../shared/errors/AppError.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../../shared/infra/http/protocols.js";
 
-export class RenewSubscriptionController {
+export class RenewSubscriptionController implements IController {
     constructor(
         private renewSubscriptionUseCase: RenewSubscriptionUseCase
     ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response> {
+    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
         
         const store_id = req.user.store_id;
         const user_id = req.user.id;
-
-        if (!store_id || typeof store_id !== 'string') {
-            throw new AppError("Contexto de loja inválido ou ausente.", 400, "INVALID_STORE_CONTEXT");
-        }
 
         // Retorna o resultado (QR Code, Copia e Cola, ID da fatura)
         const result = await this.renewSubscriptionUseCase.execute({ 
@@ -22,6 +17,9 @@ export class RenewSubscriptionController {
             user_id 
         });
 
-        return res.status(200).json(result);
+        return {
+            statusCode: 200,
+            body: result
+        }
     }
 }

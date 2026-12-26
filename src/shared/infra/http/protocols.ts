@@ -14,6 +14,12 @@ export interface ICookie {
     options?: ICookieOptions;
 }
 
+// Arquivo recebido por upload, sem depender do tipo do multer
+export interface IUploadedFile {
+    buffer: Buffer;
+    mimetype: string;
+}
+
 export interface IHttpRequest<B = any, P = any, Q = any> {
     body?: B;
     params?: P;
@@ -23,16 +29,18 @@ export interface IHttpRequest<B = any, P = any, Q = any> {
     user?: {
         id: string;
         role: UserRole;
-        store_id: string; // Nota: No IsLoggedInController você esperava string | null. Se for string | null na regra de negócio, ajuste aqui.
+        store_id: string | null; // null = "Token do Lobby": o dono logou, mas ainda não escolheu a loja
         must_change_password: boolean;
         is_paying_user: boolean;
         token_version: number;
     };
     
     preAuthUserId?: string;
+
+    file?: IUploadedFile;
 }
 
-// Para controllers protegidos (como IsLoggedInController)
+// Para controllers protegidos em que o gate garante a loja (REQUIRE_STORE e REQUIRE_ACTIVE_SUBSCRIPTION)
 export interface IAuthenticatedHttpRequest<B = any, P = any, Q = any> extends IHttpRequest<B, P, Q> {
     user: { // AQUI O USER É OBRIGATORIO
         id: string;
@@ -42,6 +50,17 @@ export interface IAuthenticatedHttpRequest<B = any, P = any, Q = any> extends IH
         is_paying_user: boolean;
         token_version: number;
     };
+}
+
+// Para controllers protegidos em que a loja pode ainda não ter sido escolhida
+// (REQUIRE_AUTH e REQUIRE_AUTH_AUTHORIZED_DEVICE, como LoginIntoStoreController)
+export interface ILobbyHttpRequest<B = any, P = any, Q = any> extends IHttpRequest<B, P, Q> {
+    user: NonNullable<IHttpRequest['user']>; // user obrigatório, mas store_id pode ser null
+}
+
+// Para controllers protegidos que recebem um arquivo (a rota precisa do multer + ensureFileUploadedMiddleware)
+export interface IAuthenticatedFileHttpRequest<B = any, P = any, Q = any> extends IAuthenticatedHttpRequest<B, P, Q> {
+    file: IUploadedFile; // AQUI O FILE É OBRIGATORIO
 }
 
 // Para o fluxo de 2FA, Controller de selecao de loja, etc (como ConfirmDeviceController)
