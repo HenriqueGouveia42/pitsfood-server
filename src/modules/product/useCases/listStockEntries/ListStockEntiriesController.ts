@@ -17,7 +17,7 @@ export class ListStockEntriesController implements IController {
 
     handle = async (req: IAuthenticatedHttpRequest<unknown, unknown, ListStockEntriesControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { page, product_id } = req.query!;
+        const { page, product_id } = req.query;
 
         const result = await this.listStockEntriesUseCase.execute({
             store_id: req.user.store_id,

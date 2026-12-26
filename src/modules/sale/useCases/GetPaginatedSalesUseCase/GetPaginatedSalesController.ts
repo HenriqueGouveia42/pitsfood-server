@@ -1,18 +1,26 @@
-import type { Request, Response } from "express"
 import { GetPaginatedSalesUsecase } from "./GetPaginatedSalesUsecase.js";
 import type { GetPaginatedSalesUsecaseOutputDTO } from "./GetPaginatedSalesUsecase.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class GetPaginatedSalesController{
+export type GetPaginatedSalesControllerInputDTO = {
+    page: number;
+    limit: number;
+}
+
+export class GetPaginatedSalesController implements IController {
     constructor(
         private getPaginatedSalesUsecase: GetPaginatedSalesUsecase
     ){}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: 
+        IAuthenticatedHttpRequest<
+            unknown, // Preenche os dois primeiros argumentos como 'unknow' para chegar ao terceiro
+            unknown,
+            GetPaginatedSalesControllerInputDTO
+        >): Promise<IHttpResponse> => {
 
         const store_id: string = req.user.store_id;
-        
-        const page = req.query.page ? Number(req.query.page) : 1;
-        const limit = req.query.limit ? Number(req.query.limit) : 15;
+        const { page, limit } = req.query
 
         const response: GetPaginatedSalesUsecaseOutputDTO = await this.getPaginatedSalesUsecase.execute({
             store_id,
@@ -20,6 +28,10 @@ export class GetPaginatedSalesController{
             limit
         });
 
-        return res.status(200).json(response);
+        return {
+            statusCode: 200,
+            body: response
+        }
+
     }
 }

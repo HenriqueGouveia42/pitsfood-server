@@ -1,22 +1,25 @@
-import type { Request, Response } from "express";
-import { StagedUser } from "../../entities/stagedUser.js";
-import { SendVerificationCodeToEmailAgainUseCase } from "./SendVerificationCodeToEmailAgainUsecase.js";
+import type { SendVerificationCodeToEmailAgainUseCase } from "./SendVerificationCodeToEmailAgainUsecase.js";
+import type { IController, IHttpRequest, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class SendVerificationCodeToEmailAgainController{
+export type SendVerificationCodeToEmailAgainControllerInputDTO = {
+    email: string;
+}
+
+export class SendVerificationCodeToEmailAgainController implements IController {
 
     constructor(
         private sendVerificationCodeToEmailAgainUseCase: SendVerificationCodeToEmailAgainUseCase
     ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IHttpRequest<SendVerificationCodeToEmailAgainControllerInputDTO>): Promise<IHttpResponse> => {
 
         const { email } = req.body;
 
-        await this.sendVerificationCodeToEmailAgainUseCase.execute({
-            email
-        })
+        await this.sendVerificationCodeToEmailAgainUseCase.execute({ email });
 
-        return res.status(200).json({message: "Novo codigo enviado com sucesso"});
-
+        return {
+            statusCode: 200,
+            body: { message: "Novo codigo enviado com sucesso" }
+        };
     }
 }

@@ -10,7 +10,7 @@ export class UpdateProductIconController implements IController {
     handle = async (req: IAuthenticatedFileHttpRequest<unknown, { product_id: string }>): Promise<IHttpResponse> => {
 
         const icon_url: string = await this.updateProductIconUseCase.execute({
-            product_id: req.params!.product_id,
+            product_id: req.params.product_id,
             store_id: req.user.store_id,
             user_id_trying_to_update: req.user.id,
             icon_file: req.file

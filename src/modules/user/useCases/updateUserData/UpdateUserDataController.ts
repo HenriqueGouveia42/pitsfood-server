@@ -15,8 +15,8 @@ export class UpdateUserDataController implements IController {
 
     handle = async (req: IAuthenticatedHttpRequest<IRequestController, { target_user_id: string }>): Promise<IHttpResponse> => {
 
-        const { target_user_id } = req.params!;
-        const { name, password, active } = req.body!;
+        const { target_user_id } = req.params;
+        const { name, password, active } = req.body;
 
         await this.updateUserDataUseCase.execute({
             target_user_id,

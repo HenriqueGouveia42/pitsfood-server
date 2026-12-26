@@ -33,7 +33,7 @@ export class ConfirmDeviceController implements IController {
         const user_id: string = req.preAuthUserId;
         const isMobileClient: boolean = req.headers?.['x-client-type'] === 'mobile';
         const device_id = req.headers?.['x-device-id'] as string;
-        const { code, device_name: informed_device_name } = req.body!;
+        const { code, device_name: informed_device_name } = req.body;
 
         // Aplica o fallback para o user-agent e limita a 40 caracteres
         const userAgent = (req.headers?.['user-agent'] as string) || "Dispositivo Desconhecido";

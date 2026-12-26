@@ -5,6 +5,11 @@ import { registerStagedUserController } from "../../../useCases/RegisterStagedUs
 import { checkVerificationCodeStageUserController } from "../../../useCases/CheckVerificationCodeStagedUser/index.js";
 import { sendVerificationCodeToEmailAgainController } from "../../../useCases/SendVerificationCodeToEmailAgain/index.js";
 
+// Schemas
+import { registerStagedUserSchema } from "../zodSchemas/RegisterStagedUserSchema.js";
+import { confirmRegistrationSchema } from "../zodSchemas/ConfirmRegistrationSchema.js";
+import { sendEmailAgainSchema } from "../zodSchemas/SendEmailAgainSchema.js";
+
 const stagedUserRouteBuilder = new SecureRouteBuilder();
 
 stagedUserRouteBuilder.build({
@@ -12,8 +17,8 @@ stagedUserRouteBuilder.build({
     path: '/create-staged-user',
     security: 'PUBLIC',
     roles: 'PUBLIC',
-    // schema: registerStagedUserSchema, // Descomente e adicione quando tiver os schemas do zod prontos
-    handler: (request, response) => registerStagedUserController.handle(request, response)
+    schema: registerStagedUserSchema,
+    handler: registerStagedUserController
 });
 
 stagedUserRouteBuilder.build({
@@ -21,8 +26,8 @@ stagedUserRouteBuilder.build({
     path: '/confirm-registration',
     security: 'PUBLIC',
     roles: 'PUBLIC',
-    // schema: confirmRegistrationSchema,
-    handler: (request, response) => checkVerificationCodeStageUserController.handle(request, response)
+    schema: confirmRegistrationSchema,
+    handler: checkVerificationCodeStageUserController
 });
 
 stagedUserRouteBuilder.build({
@@ -30,8 +35,8 @@ stagedUserRouteBuilder.build({
     path: '/send-email-again',
     security: 'PUBLIC',
     roles: 'PUBLIC',
-    // schema: sendEmailAgainSchema,
-    handler: (request, response) => sendVerificationCodeToEmailAgainController.handle(request, response)
+    schema: sendEmailAgainSchema,
+    handler: sendVerificationCodeToEmailAgainController
 });
 
 export const stagedUserRoutes = stagedUserRouteBuilder.getRouter();

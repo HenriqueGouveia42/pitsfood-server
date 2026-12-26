@@ -6,7 +6,7 @@ export class ReactivateItemController implements IController {
         private reactivateItemUseCase: ReactivateItemUseCase
     ){}
 
-    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
+    handle = async (req: IAuthenticatedHttpRequest<unknown, { bill_id: string; bill_item_id: string }>): Promise<IHttpResponse> => {
 
         const { bill_id, bill_item_id } = req.params;
 

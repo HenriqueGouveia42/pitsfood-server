@@ -29,7 +29,7 @@ export class SetPermanentPasswordController implements IController {
 
     public handle = async (req: IAuthenticatedHttpRequest<SetPermanentPasswordControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { current_password, new_password } = req.body!;
+        const { current_password, new_password } = req.body;
         const isMobileClient: boolean = req.headers?.['x-client-type'] === 'mobile';
 
         const { token } = await this.setPermanentPasswordUseCase.execute({

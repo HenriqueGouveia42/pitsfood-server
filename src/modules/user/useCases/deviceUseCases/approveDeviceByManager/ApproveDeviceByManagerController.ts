@@ -12,11 +12,11 @@ export class ApproveDeviceByManagerController implements IController {
 
     constructor(private approveDeviceUseCase: ApproveDeviceByManagerUseCase) {}
 
-    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
+    handle = async (req: IAuthenticatedHttpRequest<ApproveDeviceByManagerControllerInputDTO>): Promise<IHttpResponse> => {
 
         const manager_store_id: string = req.user.store_id;
 
-        const { target_user_id, device_id, device_name } = req.body as ApproveDeviceByManagerControllerInputDTO;
+        const { target_user_id, device_id, device_name } = req.body;
 
         await this.approveDeviceUseCase.execute({
             manager_store_id,

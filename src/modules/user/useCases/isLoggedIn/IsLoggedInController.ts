@@ -1,7 +1,7 @@
 import { AppError } from "../../../../shared/errors/AppError.js";
 import type { IUserRepository } from "../../repositories/interfaces/user.repository.interface.js";
 import { User } from "../../entities/user.js";
-import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
+import type { ILobbyHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
 interface IsLoggedInControllerOutputDTO {
     id: string,
@@ -17,7 +17,7 @@ export class IsLoggedInController implements IController {
         private userRepository: IUserRepository
     ){}
 
-    handle = async(req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
+    handle = async(req: ILobbyHttpRequest): Promise<IHttpResponse> => {
 
         const  user_id = req.user.id;
         const current_store_id = req.user.store_id;

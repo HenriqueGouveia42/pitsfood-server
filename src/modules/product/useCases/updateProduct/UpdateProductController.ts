@@ -15,10 +15,10 @@ export class UpdateProductController implements IController {
 
     handle = async (req: IAuthenticatedHttpRequest<UpdateProductControllerInputDTO, { product_id: string }>): Promise<IHttpResponse> => {
 
-        const { name, unit_price_in_reais, active } = req.body!;
+        const { name, unit_price_in_reais, active } = req.body;
 
         await this.updateProductUseCase.execute({
-            product_id: req.params!.product_id,
+            product_id: req.params.product_id,
             store_id: req.user.store_id,
             user_id: req.user.id,
             name,

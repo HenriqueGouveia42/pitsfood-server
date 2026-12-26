@@ -22,7 +22,7 @@ export class CreateProductController implements IController {
 
     handle = async (req: IAuthenticatedHttpRequest<CreateProductControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { name, unit_price_in_reais, gtin_code, is_internal, active, requires_preparation, track_stock, stock_quantity } = req.body!;
+        const { name, unit_price_in_reais, gtin_code, is_internal, active, requires_preparation, track_stock, stock_quantity } = req.body;
 
         await this.createProductUseCase.execute({
             name,

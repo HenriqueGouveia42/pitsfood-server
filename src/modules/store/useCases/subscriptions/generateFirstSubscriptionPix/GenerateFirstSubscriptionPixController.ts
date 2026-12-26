@@ -10,7 +10,7 @@ export class GenerateFirstSubscriptionPixController implements IController {
 
     handle = async (req: IAuthenticatedHttpRequest<{ plan: SubscriptionPlan }>): Promise<IHttpResponse> => {
 
-        const { plan } = req.body!;
+        const { plan } = req.body;
 
         const user_id = req.user.id;
         const store_id = req.user.store_id;

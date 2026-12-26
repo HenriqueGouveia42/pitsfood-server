@@ -14,7 +14,7 @@ export class ForgotPasswordSendEmailController implements IController{
 
     handle = async (req: IHttpRequest<ForgotPasswordSendEmailControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { email } = req.body as ForgotPasswordSendEmailControllerInputDTO;
+        const { email } = req.body;
 
         const input: UseCaseInputDTO = {
             email

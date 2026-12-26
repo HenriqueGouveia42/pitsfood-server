@@ -8,7 +8,7 @@ export class UpdateStoreDataController implements IController {
 
     handle = async (req: IAuthenticatedHttpRequest<{ new_name: string }>): Promise<IHttpResponse> => {
 
-        const { new_name } = req.body!;
+        const { new_name } = req.body;
         const store_id: string = req.user.store_id;
 
         await this.updateStoreDataUseCase.execute({ store_id, new_name });

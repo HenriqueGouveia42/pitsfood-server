@@ -35,7 +35,7 @@ export class LoginController implements IController {
 
     handle = async (req: IHttpRequest<LoginControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { email, password } = req.body as LoginControllerInputDTO;
+        const { email, password } = req.body;
         const device_id = req.headers?.['x-device-id'] as string;
         const isMobileClient = req.headers?.['x-client-type'] === 'mobile';
 

@@ -8,7 +8,7 @@ export class SimulateSubscriptionPaymentController implements IController {
 
     handle = async (req: IAuthenticatedHttpRequest<{ invoice_id: string }>): Promise<IHttpResponse> => {
 
-        const { invoice_id } = req.body!;
+        const { invoice_id } = req.body;
         const store_id: string = req.user.store_id;
 
         await this.simulateSubscriptionPaymentUseCase.execute({ invoice_id, store_id });

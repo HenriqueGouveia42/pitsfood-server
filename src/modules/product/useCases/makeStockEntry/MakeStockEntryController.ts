@@ -14,12 +14,12 @@ export class MakeStockEntryController implements IController {
 
     handle = async (req: IAuthenticatedHttpRequest<MakeStockEntryControllerInputDTO, { product_id: string }>): Promise<IHttpResponse> => {
 
-        const { entry_stock_quantity, unit_cost } = req.body!;
+        const { entry_stock_quantity, unit_cost } = req.body;
 
         const { user_name } = await this.makeStockEntryUseCase.execute({
             user_id: req.user.id,
             store_id: req.user.store_id,
-            product_id: req.params!.product_id,
+            product_id: req.params.product_id,
             entry_stock_quantity,
             unit_cost
         });
