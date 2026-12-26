@@ -5,6 +5,9 @@ import { PrismaSubscriptionInvoiceRepository } from "../../../repositories/imple
 import { StoreActivationService } from "../../../services/uow/StoreActivationService.js";
 import { PrismaUnitOfWork } from "../../../../../shared/infra/uow/implementations/PrismaUnitOfWork.js";
 import { RedisCacheProvider } from "../../../../../shared/infra/providers/implementations/cacheProvider/RedisCacheProvider.js";
+import type { IController } from "../../../../../shared/infra/http/protocols.js";
+import type { RequestHandler } from "express";
+import { expressRouteAdapter } from "../../../../../shared/infra/http/adapters/expressRouteAdapter.js";
 
 const cacheProvider: RedisCacheProvider = new RedisCacheProvider();
 
@@ -22,8 +25,10 @@ const handleAbacateWebhookUseCase: HandleAbacateWebhookUseCase = new HandleAbaca
     storeActivationService
 );
 
-const handleAbacateWebhookController = new HandleAbacateWebhookController(
+const IHandleAbacateWebhookController: IController = new HandleAbacateWebhookController(
     handleAbacateWebhookUseCase
 );
+
+const handleAbacateWebhookController: RequestHandler = expressRouteAdapter(IHandleAbacateWebhookController);
 
 export { handleAbacateWebhookController };

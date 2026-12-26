@@ -25,6 +25,7 @@ import { renewSubscriptionSchema } from "../zodSchemas/RenewSubscriptionSchema.j
 import { generateFirstSubscriptionPixSchema } from "../zodSchemas/GenerateFirstSubscriptionPixSchema.js";
 import { updateStoreIconSchema } from "../zodSchemas/UpdateStoreIconSchema.js";
 import { loginIntoStoreSchema } from "../zodSchemas/LoginIntoStoreSchema.js";
+import { handleAbacateWebhookSchema } from "../zodSchemas/HandleAbacateWebhookSchema.js";
 // Uploads
 import multer from "multer";
 import { uploadConfig } from "../../../../../config/uploads.js"; 
@@ -41,7 +42,8 @@ storeRouteBuilder.build({
     path: '/webhook/payment',
     security: 'REQUIRE_WEBHOOK_SECRET',
     roles: 'PUBLIC',
-    handler: (request, response) => handleAbacateWebhookController.handle(request, response)
+    schema: handleAbacateWebhookSchema,
+    handler: handleAbacateWebhookController
 });
 
 
