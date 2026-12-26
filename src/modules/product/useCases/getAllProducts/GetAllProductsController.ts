@@ -1,24 +1,22 @@
-import type { Request, Response } from "express";
-import { GetAllProductsUseCase } from "./GetAllProductsUseCase.js";
-import type { IGetAllProductsResponse } from "./GetAllProductsUseCase.js"
-import { AppError } from "../../../../shared/errors/AppError.js";
-import type { UserRole } from "../../../user/entities/user.js";
+import type { GetAllProductsUseCase, IGetAllProductsResponse } from "./GetAllProductsUseCase.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class GetAllProductsController{
+export class GetAllProductsController implements IController {
 
     constructor(
-        private getAllActiveProductsUseCase: GetAllProductsUseCase
+        private getAllProductsUseCase: GetAllProductsUseCase
     ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
 
-        const store_id: string = req.user.store_id
-        const user_role: UserRole = req.user.role
+        const products: IGetAllProductsResponse[] = await this.getAllProductsUseCase.execute({
+            store_id: req.user.store_id,
+            user_role: req.user.role
+        });
 
-        const allActiveProductsResponse: IGetAllProductsResponse[] = await this.getAllActiveProductsUseCase.execute({store_id, user_role});
-
-        return res.status(200).json(allActiveProductsResponse);
-
-        
+        return {
+            statusCode: 200,
+            body: products
+        };
     }
 }

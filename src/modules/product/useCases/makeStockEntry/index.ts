@@ -7,6 +7,9 @@ import { RedisCacheProvider } from "../../../../shared/infra/providers/implement
 
 import { PrismaUnitOfWork } from "../../../../shared/infra/uow/implementations/PrismaUnitOfWork.js";
 import { AddStockEntryService } from "./services/AddStockEntryService.js";
+import type { IController } from "../../../../shared/infra/http/protocols.js";
+import type { RequestHandler } from "express";
+import { expressRouteAdapter } from "../../../../shared/infra/http/adapters/expressRouteAdapter.js";
 
 const userRepository: PrismaUserRepository = new PrismaUserRepository();
 const storeRepository: PrismaStoreRepository = new PrismaStoreRepository();
@@ -22,6 +25,7 @@ const makeStockEntryUseCase: MakeStockEntryUseCase = new MakeStockEntryUseCase(
     redisCacheProvider
 );
 
-const makeStockEntryController = new MakeStockEntryController(makeStockEntryUseCase);
+const IMakeStockEntryController: IController = new MakeStockEntryController(makeStockEntryUseCase);
+const makeStockEntryController: RequestHandler = expressRouteAdapter(IMakeStockEntryController);
 
 export { makeStockEntryController };

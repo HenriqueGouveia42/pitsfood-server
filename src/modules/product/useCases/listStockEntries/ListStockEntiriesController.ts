@@ -1,43 +1,35 @@
-import type { Request, Response } from "express"
 import type { ListStockEntriesUseCase } from "./ListStockEntriesUseCase.js";
-import { AppError } from "../../../../shared/errors/AppError.js";
-import { UserRole } from "../../../user/entities/user.js"; // Importe se precisar validar a role aqui, ou deixe pro usecase
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-// Dica: Geralmente não precisamos definir interface DTO dentro do Controller para uma variável simples.
-// O Controller só prepara os dados.
+const ITEMS_PER_PAGE: number = 15;
 
-export class ListStockEntriesController{
+// 'page' já chega como número, com padrão 1, pelo ListStockEntriesSchema
+export type ListStockEntriesControllerInputDTO = {
+    page: number;
+    product_id?: string;
+}
+
+export class ListStockEntriesController implements IController {
+
     constructor(
         private listStockEntriesUseCase: ListStockEntriesUseCase
-    ){}
+    ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
-   
+    handle = async (req: IAuthenticatedHttpRequest<unknown, unknown, ListStockEntriesControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const user_role = req.user.role;
-        const store_id = req.user.store_id;
-
-        const pageQuery = req.query.page as string | undefined;
-
-        const product_id = req.query.product_id as string | undefined;
-            
-        const page: number = pageQuery ? parseInt(pageQuery) : 1;
-
-        if (isNaN(page) || page < 1) {
-            throw new AppError("Número de página inválido", 400, "INVALID_PAGE");
-        }
-
-        const items_per_page: number = 15;
+        const { page, product_id } = req.query!;
 
         const result = await this.listStockEntriesUseCase.execute({
-            store_id,
-            user_role,
+            store_id: req.user.store_id,
+            user_role: req.user.role,
             page,
-            items_per_page,
+            items_per_page: ITEMS_PER_PAGE,
             product_id
         });
 
-        return res.status(200).json(result);
-
+        return {
+            statusCode: 200,
+            body: result
+        };
     }
 }
