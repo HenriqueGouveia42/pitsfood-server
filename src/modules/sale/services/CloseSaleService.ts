@@ -1,5 +1,4 @@
 // src/modules/sale/services/CloseSaleService.ts
-import type { SaleProduct } from "@prisma/client";
 import { PubSubChannels } from "../../../shared/constants/pub-sub-channels.js";
 import { publishEvent } from "../../../shared/infra/redis/publishEvent.js";
 import type { IUnitOfWork, ITransactionRepositories } from "../../../shared/infra/uow/interface/uow.interface.js";

@@ -3,7 +3,7 @@ import type { IStoreRepository } from "../../repositories/interfaces/store.repos
 import type { IUserRepository } from "../../../user/repositories/interfaces/user.repository.interface.js";
 import { User } from "../../../user/entities/user.js";
 import { AppError } from "../../../../shared/errors/AppError.js";
-import { UserRole } from "@prisma/client";
+import { UserRole } from "../../../user/entities/user.js";
 import { MAX_QUANTITY_STORES_PER_PAYING_USER } from "../../../../config/system_data.js";
 import type { ITransactionRepositories, IUnitOfWork } from "../../../../shared/infra/uow/interface/uow.interface.js";
 
