@@ -6,7 +6,7 @@ import type { IBillRepository } from "../../../repositories/interfaces/bill.repo
 import { User } from "../../../../user/entities/user.js"
 import type { Store } from "../../../../store/entities/store.js"
 import { PubSubChannels } from "../../../../../shared/constants/pub-sub-channels.js"
-import { publishEvent } from "../../../../../shared/infra/redis/publishEvent.js"
+import type { IEventPublisher } from "../../../../../shared/providers/interfaces/eventPublisher/IEventPublisher.js"
 
 export type inputDTO = {
     bill_id: string,
@@ -28,8 +28,8 @@ export class DeactivateItemUseCase{
     constructor(
         private billRepository: IBillRepository,
         private userRepository: IUserRepository,
-        private storeRepository: IStoreRepository
-
+        private storeRepository: IStoreRepository,
+        private eventPublisher: IEventPublisher
     ){}
 
     public async execute(input: inputDTO){
@@ -69,7 +69,7 @@ export class DeactivateItemUseCase{
             bill_code: updated_bill.bill_code
         };
 
-        publishEvent(channel, payload)
+        this.eventPublisher.publish(channel, payload)
 
     }
 }

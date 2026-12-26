@@ -10,6 +10,7 @@ import { PrismaProductRepository } from "../../../product/repositories/implement
 
 // Infraestrutura Transacional (Dentro do Túnel)
 import { PrismaUnitOfWork } from "../../../../shared/infra/uow/implementations/PrismaUnitOfWork.js";
+import { RedisEventPublisher } from "../../../../shared/infra/providers/implementations/eventPublisher/RedisEventPublisher.js";
 import { CloseSaleService } from "../../services/CloseSaleService.js";
 
 // Adaptação para o Express
@@ -24,7 +25,8 @@ const productRepository: PrismaProductRepository = new PrismaProductRepository()
 
 // 2. Instancia a transação
 const prismaUnitOfWork: PrismaUnitOfWork = new PrismaUnitOfWork();
-const closeSaleService: CloseSaleService = new CloseSaleService(prismaUnitOfWork);
+const eventPublisher: RedisEventPublisher = new RedisEventPublisher();
+const closeSaleService: CloseSaleService = new CloseSaleService(prismaUnitOfWork, eventPublisher);
 
 // 3. Monta o UseCase
 const makeSaleUseCase: MakeSaleUseCase = new MakeSaleUseCase(
