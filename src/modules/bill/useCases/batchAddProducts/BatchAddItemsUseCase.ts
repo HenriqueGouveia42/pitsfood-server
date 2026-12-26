@@ -4,7 +4,7 @@ import { Bill, type BuildBillProps } from "../../entities/bill.js";
 import { Product } from "../../../product/entities/product.js";
 import { DomainError } from "../../../../shared/errors/DomainError.js";
 import { PubSubChannels } from "../../../../shared/constants/pub-sub-channels.js";
-import { publishEvent } from "../../../../shared/infra/redis/publishEvent.js";
+import type { IEventPublisher } from "../../../../shared/providers/interfaces/eventPublisher/IEventPublisher.js";
 
 type AdditionRepos = Pick<ITransactionRepositories, 
     "billRepository" | "physicalBillRepository" | "productRepository"
@@ -25,7 +25,10 @@ export interface IBatchAddItemsRequest {
 
 export class BatchAddItemsUseCase {
 
-    constructor(private uow: IUnitOfWork) {}
+    constructor(
+        private uow: IUnitOfWork,
+        private eventPublisher: IEventPublisher
+    ) {}
 
     async execute({ bill_code_gtin, user_id, store_id, products_gtins_quantities }: IBatchAddItemsRequest): Promise<void> {
 
@@ -79,7 +82,7 @@ export class BatchAddItemsUseCase {
             bill_code: bill_code_gtin
         }
 
-        publishEvent(channel, payload)
+        this.eventPublisher.publish(channel, payload)
         
     }
 }

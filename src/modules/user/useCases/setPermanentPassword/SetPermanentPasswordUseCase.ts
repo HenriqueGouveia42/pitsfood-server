@@ -1,10 +1,10 @@
 import type { IUserRepository } from "../../repositories/interfaces/user.repository.interface.js";
 import { User } from "../../entities/user.js";
 import { AppError } from "../../../../shared/errors/AppError.js";
-import { compare, hash } from "bcryptjs";
 
 import type { ITokenProvider } from "../../providers/interfaces/token.provider.interface.js";
 import type { ICacheProvider } from "../../../../shared/providers/interfaces/cacheProvider/ICacheProvider.js";
+import type { IHashedStringProvider } from "../../../../shared/providers/interfaces/hashedStringProvider/IHashedStringProvider.js";
 import { CacheKeys } from "../../../../shared/constants/cache-keys.js";
 
 interface IsetPermanentPasswordRequest {
@@ -23,7 +23,8 @@ export class SetPermanentPasswordUseCase {
     constructor(
         private userRepository: IUserRepository,
         private tokenProvider: ITokenProvider,
-        private cacheProvider: ICacheProvider
+        private cacheProvider: ICacheProvider,
+        private hashedStringProvider: IHashedStringProvider
     ){}
 
     public async execute ({ current_password, new_password, userId, current_store_id }: IsetPermanentPasswordRequest): Promise<IsetPermanentPasswordResponse> {
@@ -33,10 +34,10 @@ export class SetPermanentPasswordUseCase {
 
         if (current_password === new_password) throw new AppError("A nova senha deve ser diferente da atual", 400, "PASSWORDS_MUST_BE_DIFFERENT");
 
-        const passwordMatch: boolean = await compare(current_password, user.passwordHash);
+        const passwordMatch: boolean = await this.hashedStringProvider.compare(current_password, user.passwordHash);
         if (!passwordMatch) throw new AppError("Senha atual incorreta", 401, "INVALID_CREDENTIALS");
 
-        const hashedPassword: string = await hash(new_password, 8);
+        const hashedPassword: string = await this.hashedStringProvider.hashString(new_password);
 
         const updatedUser: User = user
             .setNewPassword(hashedPassword)

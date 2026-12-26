@@ -1,11 +1,11 @@
 import type { IUserRepository } from "../../repositories/interfaces/user.repository.interface.js";
 import type { IStoreRepository } from "../../../store/repositories/interfaces/store.repository.interface.js";
 import type { ICacheProvider } from "../../../../shared/providers/interfaces/cacheProvider/ICacheProvider.js";
+import type { IHashedStringProvider } from "../../../../shared/providers/interfaces/hashedStringProvider/IHashedStringProvider.js";
 
 import { User } from "../../entities/user.js";
 import type { BuildUserProps } from "../../entities/user.js";
 
-import bcrypt from "bcryptjs";
 import { UserRole } from "../../entities/user.js";
 import { AppError } from "../../../../shared/errors/AppError.js";
 import type { Store } from "../../../store/entities/store.js";
@@ -36,7 +36,8 @@ export class RegisterEmployeeUseCase{
    constructor(
         private userRepository: IUserRepository,
         private storeRepository: IStoreRepository,
-        private cacheProvider: ICacheProvider
+        private cacheProvider: ICacheProvider,
+        private hashedStringProvider: IHashedStringProvider
    ){} 
 
    async execute({ name, role, plain_text_password, userId, email, cpf_cnpj, phone, target_store_id}: RegisterEmployeeUseCaseRequest): Promise<RegisterEmployeeUseCaseResponse>{
@@ -80,7 +81,7 @@ export class RegisterEmployeeUseCase{
         }
             
 
-        const hashed_password: string = await bcrypt.hash(plain_text_password, 8);
+        const hashed_password: string = await this.hashedStringProvider.hashString(plain_text_password);
 
         if (cpf_cnpj){
             const isCPFValid: boolean = validateCPF(cpf_cnpj);

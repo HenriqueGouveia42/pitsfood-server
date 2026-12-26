@@ -1,6 +1,6 @@
 import { AppError } from "../../../../../shared/errors/AppError.js";
 import type { ISubscriptionInvoiceRepository } from "../../../repositories/interfaces/subscriptionInvoice.repository.interface.js";
-import { InvoiceStatus } from "@prisma/client";
+import type { InvoiceStatus } from "../../../entities/subscriptionInvoice.js";
 
 interface IRequest {
     invoice_id: string;
