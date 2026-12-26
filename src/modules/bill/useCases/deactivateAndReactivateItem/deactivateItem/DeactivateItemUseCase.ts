@@ -42,7 +42,9 @@ export class DeactivateItemUseCase{
         const store: Store | null = await this.storeRepository.findSavedStoreById(input.store_id);
         if(!store) throw new AppError("Loja nao encontrada", 404, "STORE_NOT_FOUND");
 
-        if(input.store_id !== store.id) throw new AppError("Inconsistencia usuario-loja", 404, "STORE_MISMATCH") // não é o dono da loja
+        // Sem loja no cadastro: precisa ser o dono. Com loja no cadastro: precisa ser funcionário desta loja
+        if(!user.storeId && (store.ownerId !== user.id)) throw new AppError("Inconsistencia usuario-loja", 403, "STORE_MISMATCH");
+        if(user.storeId && (user.storeId !== store.id)) throw new AppError("Inconsistencia usuario-loja", 403, "STORE_MISMATCH");
 
         const bill: Bill | null = await this.billRepository.findBillByBillId(input.bill_id);
         if(!bill) throw new AppError("Comanda nao encontrada", 404, "BILL_NOT_FOUND");
