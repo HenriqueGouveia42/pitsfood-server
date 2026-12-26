@@ -23,6 +23,9 @@ export class CheckVerificationCodeStageUserUseCase{
         const stagedUser: StagedUser | null = await this.stagedUserRepo.findStagedUserByEmail(email);
         if(!stagedUser) throw new AppError("Usuario staged nao encontrado", 404, "STAGED_USER_NOT_FOUND");
 
+        const isCodeExpired: boolean = new Date() > new Date(stagedUser.codeExpiresAt);
+        if (isCodeExpired) throw new AppError("Codigo de verificacao expirado. Solicite um novo codigo", 400, "CODE_EXPIRED");
+
         if (stagedUser.verificationCode != verificationCode) throw new AppError("Codigo de verificacao incorreto", 400, "INCORRECT_CODE");
 
         const now: string = new Date().toISOString();
