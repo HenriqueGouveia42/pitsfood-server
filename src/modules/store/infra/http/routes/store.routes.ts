@@ -14,6 +14,13 @@ import { updateStoreIconController } from "../../../useCases/updateStoreIcon/ind
 import { updateStoreDataController } from "../../../useCases/updateStoreData/index.js";
 
 import { createStoreSchema } from "../zodSchemas/CreateStoreSchema.js";
+import { getSubscriptionDataSchema } from "../zodSchemas/GetSubscriptionDataSchema.js";
+import { getStoreDataSchema } from "../zodSchemas/GetStoreDataSchema.js";
+import { getPlansSchema } from "../zodSchemas/GetPlansSchema.js";
+import { updateStoreNameSchema } from "../zodSchemas/UpdateStoreNameSchema.js";
+import { checkPaymentStatusSchema } from "../zodSchemas/CheckPaymentStatusSchema.js";
+import { simulateSubscriptionPaymentSchema } from "../zodSchemas/SimulateSubscriptionPaymentSchema.js";
+import { listMyStoresSchema } from "../zodSchemas/ListMyStoresSchema.js";
 // Uploads
 import multer from "multer";
 import { uploadConfig } from "../../../../../config/uploads.js"; 
@@ -48,7 +55,8 @@ storeRouteBuilder.build({
     path: '/list-my-stores',
     security: 'REQUIRE_AUTH',
     roles: [UserRole.GESTOR],
-    handler: (request, response) => listMyStoresController.handle(request, response)
+    schema: listMyStoresSchema,
+    handler: listMyStoresController
 });
 
 storeRouteBuilder.build({
@@ -73,7 +81,8 @@ storeRouteBuilder.build({
     path:'/simulate-subscription-payment',
     security: 'REQUIRE_STORE',
     roles: [UserRole.GESTOR],
-    handler: (request, response) => simulateSubscriptionPaymentController.handle(request, response)
+    schema: simulateSubscriptionPaymentSchema,
+    handler: simulateSubscriptionPaymentController
 })
 
 storeRouteBuilder.build({
@@ -81,7 +90,8 @@ storeRouteBuilder.build({
     path: '/check-payment-status/:invoice_id',
     security: 'REQUIRE_STORE',
     roles: [UserRole.GESTOR],
-    handler: (request, response) => checkPaymentStatusController.handle(request, response)
+    schema: checkPaymentStatusSchema,
+    handler: checkPaymentStatusController
 });
 
 storeRouteBuilder.build({
@@ -89,7 +99,8 @@ storeRouteBuilder.build({
     path: '/subscription-data',
     security: 'REQUIRE_STORE',
     roles: [UserRole.GESTOR],
-    handler: (request, response) => getSubscriptionDataController.handle(request, response)
+    schema: getSubscriptionDataSchema,
+    handler: getSubscriptionDataController
 });
 
 storeRouteBuilder.build({
@@ -97,7 +108,8 @@ storeRouteBuilder.build({
     path: '/plans',
     security: 'REQUIRE_STORE',
     roles: [UserRole.GESTOR],
-    handler: (request, response) => getPlansController.handle(request, response)
+    schema: getPlansSchema,
+    handler: getPlansController
 });
 
 storeRouteBuilder.build({
@@ -113,8 +125,9 @@ storeRouteBuilder.build({
     method: 'get',
     path: '/get-store-data',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
-    roles: 'PUBLIC', // Na sua rota original não havia restrição de Role
-    handler: (request, response) => getStoreDataController.handle(request, response)
+    roles: 'PUBLIC',
+    schema: getStoreDataSchema,
+    handler: getStoreDataController
 });
 
 storeRouteBuilder.build({
@@ -131,8 +144,8 @@ storeRouteBuilder.build({
     path: '/name',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
-    // schema: updateStoreNameSchema, // Adicionar quando criar o schema
-    handler: (request, response) => updateStoreDataController.handle(request, response)
+    schema: updateStoreNameSchema,
+    handler: updateStoreDataController
 });
 
 storeRouteBuilder.build({

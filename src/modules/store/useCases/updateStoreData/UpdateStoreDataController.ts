@@ -1,23 +1,23 @@
-import type { Request, Response } from "express"
 import type { UpdateStoreDataUseCase } from "./UpdateStoreDataUseCase.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-interface ControllerDTO {
-    new_name: string
-}
-
-export class UpdateStoreDataController{
+export class UpdateStoreDataController implements IController {
     constructor(
         private updateStoreDataUseCase: UpdateStoreDataUseCase
     ){}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IAuthenticatedHttpRequest<{ new_name: string }>): Promise<IHttpResponse> => {
 
-        const { new_name }: ControllerDTO = req.body;
+        const { new_name } = req.body!;
         const store_id: string = req.user.store_id;
 
         await this.updateStoreDataUseCase.execute({ store_id, new_name });
 
-        return res.status(200).json({message: "Atualizado com sucesso"});
-
+        return {
+            statusCode: 200,
+            body: {
+                message: "Atualizado com sucesso"
+            }
+        }
     }
 }

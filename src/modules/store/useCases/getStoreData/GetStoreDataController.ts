@@ -1,21 +1,23 @@
-import type { Request, Response } from "express"
 import type { GetStoreDataUseCase } from "./GetStoreDataUseCase.js";
-import { AppError } from "../../../../shared/errors/AppError.js";
 import type { IGetStoreDataUseCaseResponse } from "./GetStoreDataUseCase.js"
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class GetStoreDataController{
+export class GetStoreDataController implements IController {
     constructor(
         private getStoreDataUseCase: GetStoreDataUseCase
     ){}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
         
         const store_id: string = req.user.store_id;
         const user_id: string = req.user.id;
             
         const storeData: IGetStoreDataUseCaseResponse  = await this.getStoreDataUseCase.execute({store_id, user_id});
 
-        return res.status(200).json(storeData);
+        return {
+            statusCode: 200,
+            body: storeData
+        }
 
     }
 }
