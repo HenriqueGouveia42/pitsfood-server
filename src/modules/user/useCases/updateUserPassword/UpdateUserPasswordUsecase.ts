@@ -1,9 +1,9 @@
-import { hash } from "bcryptjs"; 
 import type { IUserRepository } from "../../repositories/interfaces/user.repository.interface.js";
 import { AppError } from "../../../../shared/errors/AppError.js";
 import { User, UserRole } from "../../entities/user.js"; 
 import type { IStoreRepository } from "../../../store/repositories/interfaces/store.repository.interface.js";
 import type { ICacheProvider } from "../../../../shared/providers/interfaces/cacheProvider/ICacheProvider.js";
+import type { IHashedStringProvider } from "../../../../shared/providers/interfaces/hashedStringProvider/IHashedStringProvider.js";
 import { CacheKeys } from "../../../../shared/constants/cache-keys.js";
 
 export interface IUpdatePasswordRequest {
@@ -18,6 +18,7 @@ export class UpdateUserPasswordUseCase {
         private userRepository: IUserRepository,
         private storeRepository: IStoreRepository,
         private cacheProvider: ICacheProvider,
+        private hashedStringProvider: IHashedStringProvider
     ) {}
 
     //USECASE ONDE UM GESTOR ALTERA A SENHA DE UM FUNCIONARIO
@@ -43,7 +44,7 @@ export class UpdateUserPasswordUseCase {
             throw new AppError("Usuario alvo nao pertence a essa loja", 403, "STORE_MISMATCH");
         }
 
-        const hashedPassword: string = await hash(password, 8);
+        const hashedPassword: string = await this.hashedStringProvider.hashString(password);
         const updatedUser: User = user_target.setNewPassword(hashedPassword).setMustChangePasswordToTrue();
 
 

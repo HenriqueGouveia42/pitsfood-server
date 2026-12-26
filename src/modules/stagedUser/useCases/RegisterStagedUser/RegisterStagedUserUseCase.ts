@@ -1,4 +1,3 @@
-import { hash } from "bcryptjs";
 import { StagedUser } from "../../entities/stagedUser.js";
 import type { IStagedUserRepository } from "../../repositories/interfaces/staged_user.repository.interface.js";
 import { AppError } from "../../../../shared/errors/AppError.js";

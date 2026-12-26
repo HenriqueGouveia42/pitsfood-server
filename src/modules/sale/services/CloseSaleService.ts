@@ -1,7 +1,6 @@
 // src/modules/sale/services/CloseSaleService.ts
-import type { SaleProduct } from "@prisma/client";
 import { PubSubChannels } from "../../../shared/constants/pub-sub-channels.js";
-import { publishEvent } from "../../../shared/infra/redis/publishEvent.js";
+import type { IEventPublisher } from "../../../shared/providers/interfaces/eventPublisher/IEventPublisher.js";
 import type { IUnitOfWork, ITransactionRepositories } from "../../../shared/infra/uow/interface/uow.interface.js";
 import type { Sale, SaleProductProp } from "../entities/sale.js";
 
@@ -32,7 +31,10 @@ export interface ICloseSaleRequest {
 
 export class CloseSaleService {
     
-    constructor(private uow: IUnitOfWork) {}
+    constructor(
+        private uow: IUnitOfWork,
+        private eventPublisher: IEventPublisher
+    ) {}
 
     async execute({ sale, billCodesToClose }: ICloseSaleRequest): Promise<void> {
         
@@ -87,7 +89,7 @@ export class CloseSaleService {
                 event: "BILLS_CLOSED",
                 bills_codes: billCodesToClose
             };
-            publishEvent(channel, payload);
+            this.eventPublisher.publish(channel, payload);
         }
     }
 }
