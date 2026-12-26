@@ -1,4 +1,4 @@
-import type { IHashedStringProvider } from "../IHashedStringProvider.js";
+import type { IHashedStringProvider } from "../../../../providers/interfaces/hashedStringProvider/IHashedStringProvider.js";
 import { hash, compare } from "bcryptjs";
 
 export class BcryptjsHashedStringProvider implements IHashedStringProvider{
