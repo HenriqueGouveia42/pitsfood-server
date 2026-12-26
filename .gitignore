@@ -10,3 +10,6 @@ dist/
 sandbox.ts
 
 /prisma/src/generated/prisma
+
+# Grafo de conhecimento gerado localmente pela graphify
+graphify-out/
