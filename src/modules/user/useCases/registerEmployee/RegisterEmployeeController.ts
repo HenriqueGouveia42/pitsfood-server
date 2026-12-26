@@ -19,10 +19,10 @@ export class RegisterEmployeeController implements IController {
         private createUserUseCase: RegisterEmployeeUseCase
     ){}
 
-    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
+    handle = async (req: IAuthenticatedHttpRequest<RegisterEmployeeControllerRequest>): Promise<IHttpResponse> => {
 
       
-        const { name, role, plain_text_password, email, cpf_cnpj, phone }: RegisterEmployeeControllerRequest  = req.body;
+        const { name, role, plain_text_password, email, cpf_cnpj, phone } = req.body;
 
         const userId = req.user.id;
         const store_id = req.user.store_id;

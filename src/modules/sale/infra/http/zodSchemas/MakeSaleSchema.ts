@@ -17,7 +17,7 @@ const paymentItemSchema = z.object({
         .positive({ message: "O valor deve ser positivo (maior que zero)" }),
     
     method: PaymentMethodSchema
-});
+}).strict();
 
 export const makeSaleSchema = z.object({
     body: z.object({
@@ -27,14 +27,14 @@ export const makeSaleSchema = z.object({
                 z.string({ error: "O código da comanda deve ser um texto" })
                  .min(1, { message: "Código da comanda não pode ser vazio" })
             )
-            .optional(),
+            .default([]),
 
         products_gtin_codes: z
             .array(
                 z.string({ error: "O código do produto deve ser um texto" })
                  .min(1, { message: "O código do produto não pode ser vazio" })
             )
-            .optional(),
+            .default([]),
 
         payments: z
             .array(paymentItemSchema, { 
@@ -46,8 +46,8 @@ export const makeSaleSchema = z.object({
     .strict()
     .superRefine((data, ctx) => {
         // Validação de Negócio: Não existe venda vazia
-        const hasBills = data.bill_physical_codes && data.bill_physical_codes.length > 0;
-        const hasProducts = data.products_gtin_codes && data.products_gtin_codes.length > 0;
+        const hasBills = data.bill_physical_codes.length > 0;
+        const hasProducts = data.products_gtin_codes.length > 0;
 
         if (!hasBills && !hasProducts) {
             ctx.addIssue({

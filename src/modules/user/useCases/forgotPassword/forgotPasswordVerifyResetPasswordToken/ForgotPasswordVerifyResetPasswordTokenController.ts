@@ -15,7 +15,7 @@ export class ForgotPasswordVerifyResetPasswordTokenController implements IContro
 
     handle = async (req: IHttpRequest<ForgotPasswordVerifyResetPasswordTokenControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { email, reset_token, new_password  } = req.body as ForgotPasswordVerifyResetPasswordTokenControllerInputDTO;
+        const { email, reset_token, new_password  } = req.body;
 
         await this.forgotPasswordVerifyResetPasswordTokenUseCase.execute({
             email,

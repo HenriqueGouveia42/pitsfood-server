@@ -72,7 +72,7 @@ export class CreateProductUseCase{
             store_id
         );
 
-        if (productAlreadyExists) throw new AppError(`Ja existe um produto com o GTIN ${product.gtin} cadastrado nesta loja`, 4099, "PRODUCT_ALREADY_EXISTS")
+        if (productAlreadyExists) throw new AppError(`Ja existe um produto com o GTIN ${product.gtin} cadastrado nesta loja`, 409, "PRODUCT_ALREADY_EXISTS")
     
         await this.productRepository.saveProduct(product, store_id);
 

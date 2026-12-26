@@ -8,7 +8,7 @@ export class BillCodeExistsController implements IController {
         private billCodeExistsUseCase: BillCodeExistsUseCase
     ){}
 
-    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
+    handle = async (req: IAuthenticatedHttpRequest<unknown, { bill_code_gtin: string }>): Promise<IHttpResponse> => {
 
       
         const { bill_code_gtin } = req.params;

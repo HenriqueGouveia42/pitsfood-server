@@ -13,8 +13,8 @@ export class UpdateUserPasswordController implements IController
     handle = async (req: IAuthenticatedHttpRequest<{ password: string }, { target_user_id: string }>): Promise<IHttpResponse> => {
 
         const input: UpdateUserPasswordControllerInputDTO = {
-            target_user_id: req.params!.target_user_id,
-            password: req.body!.password
+            target_user_id: req.params.target_user_id,
+            password: req.body.password
         }
 
         await this.updateUserPasswordUseCase.execute({

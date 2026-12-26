@@ -8,7 +8,7 @@ export class CheckPaymentStatusController implements IController {
 
     handle = async (req: IAuthenticatedHttpRequest<unknown, { invoice_id: string }>): Promise<IHttpResponse> => {
 
-        const { invoice_id } = req.params!;
+        const { invoice_id } = req.params;
         const store_id: string = req.user.store_id;
 
         const statusData = await this.checkPaymentStatusUseCase.execute({

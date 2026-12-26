@@ -20,10 +20,12 @@ export interface IUploadedFile {
     mimetype: string;
 }
 
-export interface IHttpRequest<B = any, P = any, Q = any> {
-    body?: B;
-    params?: P;
-    query?: Q;
+// Body, Params e Query são 'unknown' por padrão, para o TS recusar o uso de um campo não declarado.
+// Os tipos descrevem o que o schema Zod da rota garante: sem 'schema' na rota, nada é validado em execução.
+export interface IHttpRequest<B = unknown, P = unknown, Q = unknown> {
+    body: B;
+    params: P;
+    query: Q;
     headers?: Record<string, string | string[] | undefined>;
     
     user?: {
@@ -41,7 +43,7 @@ export interface IHttpRequest<B = any, P = any, Q = any> {
 }
 
 // Para controllers protegidos em que o gate garante a loja (REQUIRE_STORE e REQUIRE_ACTIVE_SUBSCRIPTION)
-export interface IAuthenticatedHttpRequest<B = any, P = any, Q = any> extends IHttpRequest<B, P, Q> {
+export interface IAuthenticatedHttpRequest<B = unknown, P = unknown, Q = unknown> extends IHttpRequest<B, P, Q> {
     user: { // AQUI O USER É OBRIGATORIO
         id: string;
         role: UserRole;
@@ -54,22 +56,22 @@ export interface IAuthenticatedHttpRequest<B = any, P = any, Q = any> extends IH
 
 // Para controllers protegidos em que a loja pode ainda não ter sido escolhida
 // (REQUIRE_AUTH e REQUIRE_AUTH_AUTHORIZED_DEVICE, como LoginIntoStoreController)
-export interface ILobbyHttpRequest<B = any, P = any, Q = any> extends IHttpRequest<B, P, Q> {
+export interface ILobbyHttpRequest<B = unknown, P = unknown, Q = unknown> extends IHttpRequest<B, P, Q> {
     user: NonNullable<IHttpRequest['user']>; // user obrigatório, mas store_id pode ser null
 }
 
 // Para controllers protegidos que recebem um arquivo (a rota precisa do multer + ensureFileUploadedMiddleware)
-export interface IAuthenticatedFileHttpRequest<B = any, P = any, Q = any> extends IAuthenticatedHttpRequest<B, P, Q> {
+export interface IAuthenticatedFileHttpRequest<B = unknown, P = unknown, Q = unknown> extends IAuthenticatedHttpRequest<B, P, Q> {
     file: IUploadedFile; // AQUI O FILE É OBRIGATORIO
 }
 
 // Para o fluxo de 2FA, Controller de selecao de loja, etc (como ConfirmDeviceController)
-export interface IPreAuthHttpRequest<B = any, P = any, Q = any> extends IHttpRequest<B, P, Q> {
+export interface IPreAuthHttpRequest<B = unknown, P = unknown, Q = unknown> extends IHttpRequest<B, P, Q> {
     preAuthUserId: string;
 }
 
 // Para forçar um Body específico 
-export interface IValidatedHttpRequest<B, P = any, Q = any> extends IHttpRequest<B, P, Q> {
+export interface IValidatedHttpRequest<B, P = unknown, Q = unknown> extends IHttpRequest<B, P, Q> {
     body: B; // Body obrigatório e tipado
 }
 

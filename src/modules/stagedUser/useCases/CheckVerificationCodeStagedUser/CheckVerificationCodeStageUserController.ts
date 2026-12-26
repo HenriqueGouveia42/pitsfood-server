@@ -1,20 +1,26 @@
-import type { Request, Response } from "express"
-import { CheckVerificationCodeStageUserUseCase } from "./CheckVerificationCodeStageUserUseCase.js"
-import { AppError } from "../../../../shared/errors/AppError.js"
+import type { CheckVerificationCodeStageUserUseCase } from "./CheckVerificationCodeStageUserUseCase.js"
+import type { IController, IHttpRequest, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class CheckVerificationCodeStageUserController{
+export type CheckVerificationCodeStageUserControllerInputDTO = {
+    email: string;
+    verificationCode: string;
+}
+
+export class CheckVerificationCodeStageUserController implements IController {
 
     constructor(
         private checkVerificationCodeStageUserUseCase: CheckVerificationCodeStageUserUseCase
-    ){}
+    ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IHttpRequest<CheckVerificationCodeStageUserControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { email, verificationCode } = req.body
+        const { email, verificationCode } = req.body;
 
-        await this.checkVerificationCodeStageUserUseCase.execute({email, verificationCode})
+        await this.checkVerificationCodeStageUserUseCase.execute({ email, verificationCode });
 
-        return res.status(200).json({message: "Usuario criado com sucesso"})
-
+        return {
+            statusCode: 200,
+            body: { message: "Usuario criado com sucesso" }
+        };
     }
 }

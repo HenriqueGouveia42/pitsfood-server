@@ -1,27 +1,35 @@
-import type { Request, Response } from "express";
-import { RegisterStagedUserUseCase } from "./RegisterStagedUserUseCase.js";
-import { AppError } from "../../../../shared/errors/AppError.js";
+import type { RegisterStagedUserUseCase } from "./RegisterStagedUserUseCase.js";
+import type { IController, IHttpRequest, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class RegisterStagedUserController {
+export type RegisterStagedUserControllerInputDTO = {
+    email: string;
+    username: string;
+    password: string;
+    cpf_cnpj: string;
+    phone: string | null;
+}
+
+export class RegisterStagedUserController implements IController {
 
     constructor(
         private registerStagedUserUseCase: RegisterStagedUserUseCase
     ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IHttpRequest<RegisterStagedUserControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { email, username, password, cpf_cnpj, phone } = req.body
-        
+        const { email, username, password, cpf_cnpj, phone } = req.body;
+
         await this.registerStagedUserUseCase.execute({
             email,
             username,
             password,
             cpf_cnpj,
             phone
-        })
-            
-        return res.status(200).json({message: "Usuario staged criado com sucesso e codigo enviado por email"})
+        });
 
+        return {
+            statusCode: 200,
+            body: { message: "Usuario staged criado com sucesso e codigo enviado por email" }
+        };
     }
-
 }

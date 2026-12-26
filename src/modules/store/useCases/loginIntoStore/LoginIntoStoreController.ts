@@ -20,7 +20,7 @@ export class LoginIntoStoreController implements IController {
 
     handle = async (req: ILobbyHttpRequest<{ store_id_to_login: string }>): Promise<IHttpResponse> => {
 
-        const { store_id_to_login } = req.body!;
+        const { store_id_to_login } = req.body;
         const isMobileClient: boolean = req.headers?.['x-client-type'] === 'mobile';
 
         const result: LoginIntoStoreResult = await this.loginIntoStoreUseCase.execute({

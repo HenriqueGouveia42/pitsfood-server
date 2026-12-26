@@ -1,50 +1,45 @@
-import type { Request, Response } from "express";
-import { CreateProductUseCase } from "./CreateProductUseCase.js"
+import type { CreateProductUseCase } from "./CreateProductUseCase.js"
 import { Decimal } from "decimal.js"
-import { AppError } from "../../../../shared/errors/AppError.js";
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-export class CreateProductController{
+// Formato já validado e com os valores padrão aplicados pelo CreateProductSchema
+export type CreateProductControllerInputDTO = {
+    name: string;
+    unit_price_in_reais: number;
+    gtin_code?: string | null;
+    is_internal: boolean;
+    active: boolean;
+    requires_preparation: boolean;
+    track_stock: boolean;
+    stock_quantity: number;
+}
+
+export class CreateProductController implements IController {
 
     constructor(
         private createProductUseCase: CreateProductUseCase
     ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
+    handle = async (req: IAuthenticatedHttpRequest<CreateProductControllerInputDTO>): Promise<IHttpResponse> => {
 
-        let { name, unit_price_in_reais, gtin_code, is_internal, active, track_stock, stock_quantity, requires_preparation } = req.body
+        const { name, unit_price_in_reais, gtin_code, is_internal, active, requires_preparation, track_stock, stock_quantity } = req.body;
 
-        if (typeof(req.user) === 'undefined'){
-            throw new AppError("req.user undefined", 500, "REQ_USER_UNDEFINED");
-        }
-        
-        const  store_id: string | undefined  = req.user.store_id;
-        const user_id: string | undefined = req.user.id;
+        await this.createProductUseCase.execute({
+            name,
+            unit_price_in_reais: new Decimal(unit_price_in_reais),
+            gtin_code: gtin_code ?? null,
+            is_internal,
+            active,
+            store_id: req.user.store_id,
+            track_stock,
+            stock_quantity,
+            user_id: req.user.id,
+            requires_preparation
+        });
 
-        if(!store_id || !user_id){
-            throw new AppError("Id da loja ou de usuario invalido", 400, "INVALID_ID");
-        }
-
-        const finalStockQuantity = (stock_quantity === undefined || stock_quantity === null) ? 0 : Number(stock_quantity);
-               
-            
-        if (finalStockQuantity !== null && isNaN(finalStockQuantity)) throw new AppError("Quantidade de estoque inválida", 400, "INVALID_NUMBER");
-
-        await this.createProductUseCase.execute(
-            {
-                name,
-                unit_price_in_reais: new Decimal(unit_price_in_reais),
-                gtin_code,
-                is_internal,
-                active,
-                store_id,
-                track_stock,
-                stock_quantity: stock_quantity,
-                user_id,
-                requires_preparation
-            })
-            
-        return res.status(201).json({message: "Produto Criado com sucesso!"})
-
+        return {
+            statusCode: 201,
+            body: { message: "Produto Criado com sucesso!" }
+        };
     }
-
 }

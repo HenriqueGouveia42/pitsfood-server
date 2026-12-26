@@ -5,6 +5,9 @@ import { PrismaUserRepository } from "../../../user/repositories/implementations
 import { PrismaProductRepository } from "../../repositories/implementations/prisma/product.repository.prisma.js";
 import { UpdateProductIconController } from "./UpdateProductController.js";
 import { UpdateProductIconUseCase } from "./UpdateProductIconUseCase.js";
+import type { IController } from "../../../../shared/infra/http/protocols.js";
+import type { RequestHandler } from "express";
+import { expressRouteAdapter } from "../../../../shared/infra/http/adapters/expressRouteAdapter.js";
 
 const productRepository: PrismaProductRepository = new PrismaProductRepository();
 const userRepository: PrismaUserRepository = new PrismaUserRepository();
@@ -20,8 +23,9 @@ const updateProductIconUseCase: UpdateProductIconUseCase = new UpdateProductIcon
     cacheProvider
 );
 
-const updateProductIconController: UpdateProductIconController = new UpdateProductIconController(
+const IUpdateProductIconController: IController = new UpdateProductIconController(
     updateProductIconUseCase
 );
+const updateProductIconController: RequestHandler = expressRouteAdapter(IUpdateProductIconController);
 
 export { updateProductIconController }

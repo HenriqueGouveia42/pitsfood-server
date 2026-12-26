@@ -1,5 +1,5 @@
 import type { CreateStoreUseCase } from "./CreateStoreUseCase.js";
-import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
+import type { ILobbyHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
 export type CreateStoreControllerInputDTO = {
     name: string;
@@ -12,9 +12,9 @@ export class CreateStoreController implements IController {
         private createStoreUseCase: CreateStoreUseCase
     ){}
 
-    handle = async (req: IAuthenticatedHttpRequest<CreateStoreControllerInputDTO>): Promise<IHttpResponse> => {
+    handle = async (req: ILobbyHttpRequest<CreateStoreControllerInputDTO>): Promise<IHttpResponse> => {
 
-        const { name, cnpj, affiliate_id } = req.body!;
+        const { name, cnpj, affiliate_id } = req.body;
         const owner_id: string = req.user.id;
 
         await this.createStoreUseCase.execute({

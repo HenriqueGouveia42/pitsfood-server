@@ -17,12 +17,12 @@ export class BatchAddItemsController implements IController  {
         private batchAddItemsUseCase: BatchAddItemsUseCase
     ){}
 
-    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
+    handle = async (req: IAuthenticatedHttpRequest<RequestDTO>): Promise<IHttpResponse> => {
 
         const user_id = req.user.id;
         const store_id = req.user.store_id;
         
-        const { bill_code_gtin, products_gtins_quantities }: RequestDTO = req.body;
+        const { bill_code_gtin, products_gtins_quantities } = req.body;
 
         await this.batchAddItemsUseCase.execute({
           bill_code_gtin,

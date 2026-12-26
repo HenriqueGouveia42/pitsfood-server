@@ -12,9 +12,9 @@ export class GetUsersDataController implements IController{
         private getUsersDataUseCase: GetUsersDataUseCase
     ){}
 
-    handle = async (req: IAuthenticatedHttpRequest): Promise<IHttpResponse> => {
+    handle = async (req: IAuthenticatedHttpRequest<unknown, unknown, IAuthenticatedHttpRequestInputDTO>): Promise<IHttpResponse> => {
         
-        const { active } = req.query as IAuthenticatedHttpRequestInputDTO;
+        const { active } = req.query;
         const store_id = req.user.store_id;
 
         const users: GetUsersDataUseCaseOutputDTO[] = await this.getUsersDataUseCase.execute(store_id, active);

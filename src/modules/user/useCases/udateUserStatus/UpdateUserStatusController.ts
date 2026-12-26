@@ -10,8 +10,8 @@ export class UpdateUserStatusController implements IController
         { target_user_id: string }
         >): Promise<IHttpResponse> => {
         
-        const { target_user_id } = req.params!;
-        const { active } = req.body!;
+        const { target_user_id } = req.params;
+        const { active } = req.body;
 
         await this.updateUserStatusUseCase.execute({
             target_user_id,

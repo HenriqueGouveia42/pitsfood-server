@@ -2,6 +2,7 @@ import { UserRole } from "../../../../user/entities/user.js";
 import { SecureRouteBuilder } from "../../../../../shared/infra/http/routes/SecureRouteBuilder.js";
 import multer from "multer";
 import { uploadConfig } from "../../../../../config/uploads.js";
+import { ensureFileUploadedMiddleware } from "../../../../../shared/infra/http/middlewares/ensureFileUploadedMiddleware.js";
 
 import { createProductController } from "../../../useCases/createProduct/index.js";
 import { getAllProductsController } from "../../../useCases/getAllProducts/index.js";
@@ -11,6 +12,10 @@ import { listStockEntriesController } from "../../../useCases/listStockEntries/i
 
 import { CreateProductSchema } from "../zodSchemas/CreateProductSchema.js";
 import { ListStockEntriesSchema } from "../zodSchemas/ListStockEntriesSchema.js";
+import { getAllProductsSchema } from "../zodSchemas/GetAllProductsSchema.js";
+import { updateProductSchema } from "../zodSchemas/UpdateProductSchema.js";
+import { makeStockEntrySchema } from "../zodSchemas/MakeStockEntrySchema.js";
+import { updateProductIconSchema } from "../zodSchemas/UpdateProductIconSchema.js";
 import { updateProductIconController } from "../../../useCases/updateProductIcon/index.js";
 
 const productRouteBuilder = new SecureRouteBuilder();
@@ -24,7 +29,7 @@ productRouteBuilder.build({
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
     schema: CreateProductSchema,
-    handler: (request, response) => createProductController.handle(request, response)
+    handler: createProductController
 });
 
 productRouteBuilder.build({
@@ -32,7 +37,8 @@ productRouteBuilder.build({
     path: '/get-all-products',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: 'PUBLIC',
-    handler: (request, response) => getAllProductsController.handle(request, response)
+    schema: getAllProductsSchema,
+    handler: getAllProductsController
 });
 
 productRouteBuilder.build({
@@ -40,8 +46,8 @@ productRouteBuilder.build({
     path: '/update-product/:product_id',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
-    // schema: updateProductSchema, // missing zod schema
-    handler: (request, response) => updateProductController.handle(request, response)
+    schema: updateProductSchema,
+    handler: updateProductController
 });
 
 productRouteBuilder.build({
@@ -49,8 +55,8 @@ productRouteBuilder.build({
     path: '/make-entry-stock/:product_id',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
-    // schema: makeStockEntrySchema, // missing zod schema
-    handler: (request, response) => makeStockEntryController.handle(request, response)
+    schema: makeStockEntrySchema,
+    handler: makeStockEntryController
 });
 
 productRouteBuilder.build({
@@ -59,7 +65,7 @@ productRouteBuilder.build({
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
     schema: ListStockEntriesSchema,
-    handler: (request, response) => listStockEntriesController.handle(request, response)
+    handler: listStockEntriesController
 });
 
 productRouteBuilder.build({
@@ -67,8 +73,9 @@ productRouteBuilder.build({
     path: '/icon/:product_id',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
-    middlewares: [upload.single("icon")],
-    handler: (request, response) => updateProductIconController.handle(request, response)
+    schema: updateProductIconSchema,
+    middlewares: [upload.single("icon"), ensureFileUploadedMiddleware], // A ordem importa: o multer preenche req.file
+    handler: updateProductIconController
 })
 
 export const productRoutes = productRouteBuilder.getRouter();

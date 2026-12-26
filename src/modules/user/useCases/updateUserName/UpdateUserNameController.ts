@@ -15,10 +15,10 @@ export class UpdateUserNameController implements IController {
     handle = async (req: IAuthenticatedHttpRequest<{ name: string }, { target_user_id: string }>): Promise<IHttpResponse> => {
 
         const input: UpdateUserNameControllerInputDTO = {
-            target_user_id: req.params!.target_user_id,
+            target_user_id: req.params.target_user_id,
             modifier_user_id: req.user.id,
             modifier_user_store_id: req.user.store_id,
-            name: req.body!.name
+            name: req.body.name
         };
 
         await this.updateUserNameUseCase.execute(input);

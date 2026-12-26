@@ -1,39 +1,34 @@
-import type { Request, Response } from "express"
-import { UpdateProductUseCase } from "./UpdateProductUseCase.js"
-import { AppError } from "../../../../shared/errors/AppError.js"
+import type { UpdateProductUseCase } from "./UpdateProductUseCase.js"
+import type { IAuthenticatedHttpRequest, IController, IHttpResponse } from "../../../../shared/infra/http/protocols.js";
 
-interface IUpdatedProductController{
-    product_id: string,
-    name: string | undefined,
-    unit_price_in_reais: number | undefined,
-    active: boolean | undefined
+export type UpdateProductControllerInputDTO = {
+    name?: string;
+    unit_price_in_reais?: number;
+    active?: boolean;
 }
 
-export class UpdateProductController{
+export class UpdateProductController implements IController {
 
     constructor(
-        private updatedProductUseCase: UpdateProductUseCase
-    ){}
+        private updateProductUseCase: UpdateProductUseCase
+    ) {}
 
-    public async handle(req: Request, res: Response): Promise<Response>{
-        //public async execute({ product_id, store_id, user_id, name, unit_price_in_reais, active }: UpdateProductUseCaseRequest){  
-      
-        const { name, unit_price_in_reais, active }: IUpdatedProductController = req.body;
-        const { product_id } = req.params;
-        const user_id: string = req.user.id;
-        const store_id: string = req.user.store_id;
+    handle = async (req: IAuthenticatedHttpRequest<UpdateProductControllerInputDTO, { product_id: string }>): Promise<IHttpResponse> => {
 
-        await this.updatedProductUseCase.execute({
-            product_id: product_id as string,
-            store_id,
-            user_id,
+        const { name, unit_price_in_reais, active } = req.body;
+
+        await this.updateProductUseCase.execute({
+            product_id: req.params.product_id,
+            store_id: req.user.store_id,
+            user_id: req.user.id,
             name,
             unit_price_in_reais,
             active
-        })
+        });
 
-        return res.status(200).json({message: "Produto atualizado com sucesso"})
-
-        
+        return {
+            statusCode: 200,
+            body: { message: "Produto atualizado com sucesso" }
+        };
     }
 }

@@ -61,7 +61,7 @@ export class HandleAbacateWebhookController implements IController {
 
     handle = async (req: IHttpRequest<IWebhookRequest>): Promise<IHttpResponse> => {
 
-        const { event, data } = req.body!;
+        const { event, data } = req.body;
 
         await this.useCase.execute({
             event,

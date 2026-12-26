@@ -12,6 +12,11 @@ import { PrismaProductRepository } from "../../../product/repositories/implement
 import { PrismaUnitOfWork } from "../../../../shared/infra/uow/implementations/PrismaUnitOfWork.js";
 import { CloseSaleService } from "../../services/CloseSaleService.js";
 
+// Adaptação para o Express
+import type { IController } from "../../../../shared/infra/http/protocols.js";
+import type { RequestHandler } from "express";
+import { expressRouteAdapter } from "../../../../shared/infra/http/adapters/expressRouteAdapter.js";
+
 // 1. Instancia os repositórios de leitura
 const userRepository: PrismaUserRepository = new PrismaUserRepository();
 const billRepository: PrismaBillRepository = new PrismaBillRepository();
@@ -29,6 +34,7 @@ const makeSaleUseCase: MakeSaleUseCase = new MakeSaleUseCase(
     userRepository
 );
 
-const makeSaleController: MakeSaleController = new MakeSaleController(makeSaleUseCase);
+const IMakeSaleController: IController = new MakeSaleController(makeSaleUseCase);
+const makeSaleController: RequestHandler = expressRouteAdapter(IMakeSaleController);
 
 export { makeSaleController };

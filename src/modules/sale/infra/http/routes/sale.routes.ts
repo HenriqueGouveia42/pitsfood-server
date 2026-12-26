@@ -7,6 +7,7 @@ import { getPaginatedSalesController } from "../../../useCases/GetPaginatedSales
 
 import { makeSaleSchema } from "../zodSchemas/MakeSaleSchema.js";
 import { getSalesSummarySchema } from "../zodSchemas/GetSalesSummaryByPeriodSchema.js";
+import { getPaginatedSalesSchema } from "../zodSchemas/GetPaginatedSalesSchema.js";
 
 const saleRouteBuilder = new SecureRouteBuilder();
 
@@ -17,7 +18,7 @@ saleRouteBuilder.build({
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.GESTOR],
     schema: getSalesSummarySchema,
-    handler: (request, response) => fetchSalesSummaryByPeriodController.handle(request, response)
+    handler: fetchSalesSummaryByPeriodController
 });
 
 saleRouteBuilder.build({
@@ -25,8 +26,8 @@ saleRouteBuilder.build({
     path: '/make-sale',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION', 
     roles: [UserRole.GESTOR, UserRole.CAIXA],
-    schema: makeSaleSchema, // Schema reativado pelo builder
-    handler: (request, response) => makeSaleController.handle(request, response)
+    schema: makeSaleSchema,
+    handler: makeSaleController
 });
 
 saleRouteBuilder.build({
@@ -34,8 +35,8 @@ saleRouteBuilder.build({
     path: '/sales-history',
     security: 'REQUIRE_ACTIVE_SUBSCRIPTION',
     roles: [UserRole.CAIXA, UserRole.GESTOR],
-    //MISSING SCHEMA
-    handler: (request, response) => getPaginatedSalesController.handle(request, response)
+    schema: getPaginatedSalesSchema,
+    handler: getPaginatedSalesController
 })
 
 export const saleRoutes = saleRouteBuilder.getRouter();
