@@ -62,18 +62,17 @@ export class PrismaPhysicalBillRepository implements IPhysicalBillRepository {
         );
     }
 
-    async existsByCode(code: string, store_id: string): Promise<boolean> {
-        
-        const prismaBill = await this.db.physicalBillCard.findUnique({
-            where: {
-                store_id_code: {
-                    store_id,
-                    code
-                }
-            }
-        });
+    // Bloqueia o cartão físico até o fim da transação: outro lançamento na mesma comanda espera aqui.
+    // Só faz efeito dentro do Unit of Work. Fora dele, o bloqueio é solto assim que a query termina.
+    async lockByCode(code: string, store_id: string): Promise<boolean> {
 
-        return prismaBill !== null;
+        const rows = await this.db.$queryRaw<{ id: string }[]>`
+            SELECT id FROM physical_bills
+            WHERE store_id = ${store_id} AND code = ${code}
+            FOR UPDATE
+        `;
+
+        return rows.length > 0;
     }
 
     async update(physicalBill: PhysicalBill): Promise<void> {
