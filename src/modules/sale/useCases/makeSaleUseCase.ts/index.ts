@@ -5,7 +5,6 @@ import { MakeSaleUseCase } from "./MakeSaleUseCase.js";
 
 // Repositórios de Leitura (Fora do Túnel)
 import { PrismaUserRepository } from "../../../user/repositories/implementations/prisma/user.repository.prisma.js";
-import { PrismaBillRepository } from "../../../bill/repositories/implementations/prisma/bill.repository.prisma.js";
 import { PrismaProductRepository } from "../../../product/repositories/implementations/prisma/product.repository.prisma.js";
 
 // Infraestrutura Transacional (Dentro do Túnel)
@@ -20,7 +19,6 @@ import { expressRouteAdapter } from "../../../../shared/infra/http/adapters/expr
 
 // 1. Instancia os repositórios de leitura
 const userRepository: PrismaUserRepository = new PrismaUserRepository();
-const billRepository: PrismaBillRepository = new PrismaBillRepository();
 const productRepository: PrismaProductRepository = new PrismaProductRepository();
 
 // 2. Instancia a transação
@@ -32,7 +30,6 @@ const closeSaleService: CloseSaleService = new CloseSaleService(prismaUnitOfWork
 const makeSaleUseCase: MakeSaleUseCase = new MakeSaleUseCase(
     closeSaleService,
     productRepository,
-    billRepository,
     userRepository
 );
 

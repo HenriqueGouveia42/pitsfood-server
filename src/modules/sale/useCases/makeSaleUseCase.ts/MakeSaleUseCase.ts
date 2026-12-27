@@ -2,7 +2,6 @@ import type { IProductRepository } from "../../../product/repositories/interface
 import { Decimal } from "decimal.js"
 import { PaymentMethod, type SalePaymentProp, type SaleProductProp } from "../../entities/sale.js";
 import { Sale } from "../../entities/sale.js";
-import type { IBillRepository } from "../../../bill/repositories/interfaces/bill.repository.interface.js";
 import { AppError } from "../../../../shared/errors/AppError.js";
 import crypto from "crypto"
 import type { Bill } from "../../../bill/entities/bill.js";
@@ -151,7 +150,6 @@ export class MakeSaleUseCase {
         private closeSaleService: CloseSaleService, 
         
         private productRepository: IProductRepository,
-        private billRepository: IBillRepository,
         private userRepository: IUserRepository
     ) {}
 
@@ -184,10 +182,8 @@ export class MakeSaleUseCase {
         const uniqueBillCodes = Array.from(new Set(bill_physical_codes));
 
         // 6.
-        if(uniqueBillCodes.length > 0){
-
-            // 6.1.
-            const openBills: Bill[] = await this.billRepository.getManyOpenBillsByCodes(uniqueBillCodes, store_id);
+        // 6.1. A busca das comandas acontece no CloseSaleService, dentro da transação e com os cartões bloqueados
+        const addBillsItems = (openBills: Bill[]): void => {
 
             // 6.2.
             if(openBills.length !== uniqueBillCodes.length) {
@@ -238,7 +234,7 @@ export class MakeSaleUseCase {
                 // 6.5.
                 saleProducts.push(...Array.from(billItemsMap.values()));
             }
-        }
+        };
 
         // 7.
         if (products_gtin_codes.length > 0) {
@@ -319,23 +315,27 @@ export class MakeSaleUseCase {
 
 
         // 9.
-        const sale: Sale = Sale.buildSale({
-            sale_id,
-            store_id,
-            user_id,
-            items: saleProducts,
-            payments: salePayments,
-            seller_name: user_closing_sale.username,
-            seller_role: user_closing_sale.role,
-            now_string: now_string
-        });
+        const buildSale = (openBills: Bill[]): Sale => {
+
+            addBillsItems(openBills);
+
+            return Sale.buildSale({
+                sale_id,
+                store_id,
+                user_id,
+                items: saleProducts,
+                payments: salePayments,
+                seller_name: user_closing_sale.username,
+                seller_role: user_closing_sale.role,
+                now_string: now_string
+            });
+        };
 
         // 10.
-        await this.closeSaleService.execute({
-            sale: sale,
-            billCodesToClose: uniqueBillCodes
+        return await this.closeSaleService.execute({
+            store_id,
+            billCodesToClose: uniqueBillCodes,
+            buildSale
         });
-
-        return sale;
     }
 }

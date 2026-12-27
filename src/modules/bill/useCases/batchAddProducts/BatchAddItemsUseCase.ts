@@ -34,8 +34,11 @@ export class BatchAddItemsUseCase {
 
         await this.uow.transaction<void, AdditionRepos>(async (repositories) => {
             
-            const physicalBillCardExists: boolean = await repositories.physicalBillRepository.existsByCode(bill_code_gtin, store_id);
-            if (!physicalBillCardExists) throw new AppError(`Não existe uma comanda física de número ${bill_code_gtin} no sistema`);
+            // Precisa vir ANTES de buscar a comanda aberta: é o que faz o segundo lançamento enxergar a comanda criada pelo primeiro
+            const physicalBillCardExists: boolean = await repositories.physicalBillRepository.lockByCode(bill_code_gtin, store_id);
+            if (!physicalBillCardExists){
+                throw new AppError(`Não existe uma comanda física de número ${bill_code_gtin} no sistema`);
+            } 
 
             const billArray: Bill | null = await repositories.billRepository.getOpenBillByCode(bill_code_gtin, store_id);
             const now_string = new Date().toISOString();

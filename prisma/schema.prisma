@@ -299,6 +299,11 @@ model Bill {
   //o campo fica do lado da Sale (origin_bill_id), aqui é o espelho.
   @@unique([store_id, bill_id])
   @@index([store_id, status, closed_at])
+
+  //ATENÇÃO: existe também um índice único PARCIAL, criado por SQL na migração 20261227200000,
+  //que permite só UMA comanda ABERTA por código em cada loja: "bills_uma_aberta_por_codigo_key".
+  //O Prisma 6 não consegue declarar índice com WHERE aqui. Não troque por @@unique([store_id, bill_code_gtin]):
+  //isso impediria reutilizar o cartão físico depois que a comanda é fechada.
   @@map("bills")
 }
 
